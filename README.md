@@ -19,7 +19,7 @@ Garmin Connect's built-in CSV import for weight has no time-of-day column, so ev
 
 ### 1. Export from the Beurer app
 
-In **HealthManager Pro**: Open any measurement category e.g. **Weight**, scroll down and select **Show all measurements** > **Menu** (top right) > **Export** → choose the period using **Start date** and **End date** → choose the categories **Blood pressure** and/or **Weight** → selectthe format **CSV** and tap **Share**. Use the file exactly as the app writes it; do not edit it. Save the file, or open it using a suitable app in the Apple Share sheet (see below). 
+In **HealthManager Pro**: Open any measurement category e.g. **Weight**, scroll down and select **Show all measurements** > **Menu** (top right) > **Export** → choose the period using **Start date** and **End date** → choose the categories **Blood pressure** and/or **Weight** → selectthe format **CSV** and tap **Share**. Use the file exactly as the app writes it; do not edit it. Save the file, or open it using a suitable app in the Apple Share sheet (see below).
 
 ### 2. Convert
 
@@ -39,14 +39,12 @@ java -jar beurer-to-fit.jar examples/sample-export.csv
 
 **Scriptable** (iPhone / iPad): see [Scriptable](#scriptable-iphone--ipad) below.
 
-
-**Process** 
 The FIT files are written next to the CSV (or into the folder you give as a second argument). One file is created per category found in the export:
 
-| Category in the CSV | Output file |
-|---|---|
-| Weight | `<export name>_Weight.fit` |
-| Blood pressure | `<export name>_Blood_Pressure.fit` |
+| Category in the CSV | Output file                        |
+| ------------------- | ---------------------------------- |
+| Weight              | `<export name>_Weight.fit`         |
+| Blood pressure      | `<export name>_Blood_Pressure.fit` |
 
 A CSV with only one of the two categories works too, and then only that file is created. Example output (shortened):
 
@@ -66,9 +64,9 @@ Blood pressure:
 
 ### 3. Import into Garmin Connect
 
-Open Garmin Connect **on the web** → *Upload or Import Activity* (the upload cloud icon) → "Import Data" → select the `.fit` file(s) →  click the *Import Data* button.
+Open Garmin Connect **on the web** → _Upload or Import Activity_ (the upload cloud icon) → "Import Data" → select the `.fit` file(s) → click the _Import Data_ button.
 
-Garmin Connect will process the file and show *Import Complete* once successful. 
+Garmin Connect will process the file and show _Import Complete_ once successful.
 
 - After import, the data will immediately be visible in Garmin Connect Health Stats.
 - **Avoid importing the same measurements twice.** Garmin Connect may then show duplicates. Export only the period since your last import, or delete the overlapping entries first.
@@ -80,13 +78,13 @@ node beurer-to-fit.js <export.csv> [output-folder] [--tz <zone>]
 java -jar beurer-to-fit.jar <export.csv> [output-folder] [--tz <zone>]
 ```
 
-| Argument | Meaning |
-|---|---|
-| `export.csv` | The Beurer export, unchanged (required) |
-| `output-folder` | Where to write the FIT files (default: the folder of the CSV) |
-| `--tz <zone>` | Time zone of the measurement times, e.g. `Europe/London` (default: this computer's time zone) |
-| `--help`, `-h` | Show help |
-| `--version` | Show the version |
+| Argument        | Meaning                                                                                       |
+| --------------- | --------------------------------------------------------------------------------------------- |
+| `export.csv`    | The Beurer export, unchanged (required)                                                       |
+| `output-folder` | Where to write the FIT files (default: the folder of the CSV)                                 |
+| `--tz <zone>`   | Time zone of the measurement times, e.g. `Europe/London` (default: this computer's time zone) |
+| `--help`, `-h`  | Show help                                                                                     |
+| `--version`     | Show the version                                                                              |
 
 ### Time zones
 
@@ -96,32 +94,32 @@ Use `--tz` if the measurements were taken in a different zone than the one your 
 
 ## What is converted
 
-The tool reads the two **individual measurement tables** of the export ("Weight" and "Blood pressure"). Beurer's summary tables (*Whole day*, *Morning*, *Evening*) are ignored. Columns are found by their header name, so their order does not matter.
+The tool reads the two **individual measurement tables** of the export ("Weight" and "Blood pressure"). Beurer's summary tables (_Whole day_, _Morning_, _Evening_) are ignored. Columns are found by their header name, so their order does not matter.
 
 ### Weight
 
-| Beurer column | Unit | Written to FIT as | Notes |
-|---|---|---|---|
-| Date, Time | | timestamp | `dd.mm.yyyy`, `hh:mm` |
-| kg | kg | weight | required |
-| BMI | kg/m² | BMI | if empty, calculated from the height in the export's "User details" block |
-| Body fat | % | body fat | |
-| Water | % | body water | |
-| Muscles | % | muscle mass | **converted to kg**: weight × % / 100 |
-| Bone | kg | bone mass | |
-| Metabolic age | years | metabolic age | |
-| Pulse, Comment, Medication | | not written | the FIT weight message has no field for them |
+| Beurer column              | Unit  | Written to FIT as | Notes                                                                     |
+| -------------------------- | ----- | ----------------- | ------------------------------------------------------------------------- |
+| Date, Time                 |       | timestamp         | `dd.mm.yyyy`, `hh:mm`                                                     |
+| kg                         | kg    | weight            | required                                                                  |
+| BMI                        | kg/m² | BMI               | if empty, calculated from the height in the export's "User details" block |
+| Body fat                   | %     | body fat          |                                                                           |
+| Water                      | %     | body water        |                                                                           |
+| Muscles                    | %     | muscle mass       | **converted to kg**: weight × % / 100                                     |
+| Bone                       | kg    | bone mass         |                                                                           |
+| Metabolic age              | years | metabolic age     |                                                                           |
+| Pulse, Comment, Medication |       | not written       | the FIT weight message has no field for them                              |
 
 ### Blood pressure
 
-| Beurer column | Unit | Written to FIT as | Notes |
-|---|---|---|---|
-| Date, Time | | timestamp | as above |
-| Sys, Dia | mmHg | systolic, diastolic | required |
-| Pulse | bpm | heart rate | |
-| MAP | mmHg | mean arterial pressure | rounded to whole mmHg; if empty, (sys + 2 × dia) / 3 |
-| IHB, HSD | Yes/No | heart rhythm | "Yes" in either column is stored as irregular |
-| Comment, Medication | | not written | the FIT blood pressure message has no text field |
+| Beurer column       | Unit   | Written to FIT as      | Notes                                                |
+| ------------------- | ------ | ---------------------- | ---------------------------------------------------- |
+| Date, Time          |        | timestamp              | as above                                             |
+| Sys, Dia            | mmHg   | systolic, diastolic    | required                                             |
+| Pulse               | bpm    | heart rate             |                                                      |
+| MAP                 | mmHg   | mean arterial pressure | rounded to whole mmHg; if empty, (sys + 2 × dia) / 3 |
+| IHB, HSD            | Yes/No | heart rhythm           | "Yes" in either column is stored as irregular        |
+| Comment, Medication |        | not written            | the FIT blood pressure message has no text field     |
 
 An empty cell or `0` means "not measured" and the value is left out. Decimals may use `.` or `,`. Exact duplicate rows (same time and same values, for example from a double sync) are written only once. UTF-8 (with or without BOM) and Windows "ANSI" files are both read.
 
@@ -130,7 +128,7 @@ An empty cell or `0` means "not measured" and the value is left out. Decimals ma
 `beurer-to-fit.scriptable.js` does the same conversion inside the free [Scriptable](https://scriptable.app) app, so you can go straight from the Beurer app on your phone to FIT files.
 
 1. Install Scriptable and tap **+**. Paste the contents of `beurer-to-fit.scriptable.js` and name the script.
-2. Optional, to run it from the share sheet: in the script's settings turn on **Run in App** and, under *Share Sheet Inputs*, **File URLs**.
+2. Optional, to run it from the share sheet: in the script's settings turn on **Run in App** and, under _Share Sheet Inputs_, **File URLs**.
 3. Export the CSV in HealthManager Pro and choose Scriptable in the share sheet, or run the script in Scriptable and pick the CSV in the Files app.
 4. The script shows how many measurements it found and asks where to save each FIT file.
 
@@ -171,13 +169,13 @@ java BeurerToFit.java examples/sample-export.csv
 
 ## Repository contents
 
-| File | Purpose |
-|---|---|
-| `beurer-to-fit.js` | Node.js version |
-| `BeurerToFit.java` | Java version (Java 8 or newer) |
-| `beurer-to-fit.scriptable.js` | Scriptable (iOS / iPadOS) version |
-| `examples/sample-export.csv` | Invented sample export (fictional person) to try the tools |
-| `LICENSE` | MIT license |
+| File                          | Purpose                                                    |
+| ----------------------------- | ---------------------------------------------------------- |
+| `beurer-to-fit.js`            | Node.js version                                            |
+| `BeurerToFit.java`            | Java version (Java 8 or newer)                             |
+| `beurer-to-fit.scriptable.js` | Scriptable (iOS / iPadOS) version                          |
+| `examples/sample-export.csv`  | Invented sample export (fictional person) to try the tools |
+| `LICENSE`                     | MIT license                                                |
 
 The top of each source file documents the input format, the column mapping and all rules in detail. The three versions share the same logic; a fix in one has to be made in the others.
 
