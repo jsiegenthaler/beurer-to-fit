@@ -13,17 +13,17 @@ Convert a **beurer HealthManager Pro** CSV export (weight / body composition and
 
 ## Why
 
-Garmin Connect's built-in CSV import for weight has no time-of-day column, so every imported measurement lands at midnight. A FIT file carries the exact timestamp, and Garmin Connect's **Import Data** accepts it. HealthManager Pro can export all its measurements as CSV, but not as FIT. This tool bridges the two.
+Garmin Connect's built-in CSV import for weight has no time-of-day column, so every imported measurement lands at midnight UTC. A FIT file carries the exact timestamp, and Garmin Connect's **Import Data** accepts it. HealthManager Pro can export all its measurements as CSV, but not as FIT. This tool bridges the two.
 
 ## Quick start
 
 ### 1. Export from the Beurer app
 
-In **HealthManager Pro**: *Export* → choose the period → choose the categories **Weight** and/or **Blood pressure** → **CSV**. Use the file exactly as the app writes it; do not edit it.
+In **HealthManager Pro**: Open any measurement category e.g. **Weight**, scroll down and select **Show all measurements** > **Menu** (top right) > **Export** → choose the period using **Start date** and **End date** → choose the categories **Blood pressure** and/or **Weight** → selectthe format **CSV** and tap **Share**. Use the file exactly as the app writes it; do not edit it. Save the file, or open it using a suitable app in the Apple Share sheet (see below). 
 
 ### 2. Convert
 
-Pick one of the three versions.
+Pick one of the three versions, and provide it with the CSV file:
 
 **Node.js** (needs Node.js 16 or newer; developed and tested with Node.js 22)
 
@@ -39,6 +39,8 @@ java -jar beurer-to-fit.jar examples/sample-export.csv
 
 **Scriptable** (iPhone / iPad): see [Scriptable](#scriptable-iphone--ipad) below.
 
+
+**Process** 
 The FIT files are written next to the CSV (or into the folder you give as a second argument). One file is created per category found in the export:
 
 | Category in the CSV | Output file |
@@ -64,10 +66,11 @@ Blood pressure:
 
 ### 3. Import into Garmin Connect
 
-Open Garmin Connect **on the web** → *Import Data* (the upload icon) → select the `.fit` file(s).
+Open Garmin Connect **on the web** → *Upload or Import Activity* (the upload cloud icon) → "Import Data" → select the `.fit` file(s) →  click the *Import Data* button.
 
-- **Weight and blood pressure files were both imported successfully**, and the readings show with their exact time.
-- On one managed work PC the upload **hung in Google Chrome but worked in Firefox** within a second or two. If the progress bar does not move, try another browser.
+Garmin Connect will process the file and show *Import Complete* once successful. 
+
+- After import, the data will immediately be visible in Garmin Connect Health Stats.
 - **Avoid importing the same measurements twice.** Garmin Connect may then show duplicates. Export only the period since your last import, or delete the overlapping entries first.
 
 ## Command line options
