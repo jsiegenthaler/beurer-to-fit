@@ -64,7 +64,7 @@ Blood pressure:
 
 ### 3. Import into Garmin Connect
 
-Open Garmin Connect **on the web** → _Upload or Import Activity_ (the upload cloud icon) → "Import Data" → select the `.fit` file(s) → click the _Import Data_ button.
+Open Garmin Connect **on the web** → _Upload or Import Activity_ (the upload cloud icon) → _Import Data_ → select the `.fit` file(s) → click the _Import Data_ button.
 
 Garmin Connect will process the file and show _Import Complete_ once successful.
 
