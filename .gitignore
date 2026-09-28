@@ -1,0 +1,18 @@
+# Personal health data: never commit real exports or generated FIT files.
+# Beurer exports contain name, date of birth and all measurements.
+*.csv
+*.fit
+# ...except the invented sample file.
+!examples/sample-export.csv
+
+# Build output. The ready-made jar is published as a GitHub Release asset,
+# not committed (see README, "Building the jar").
+*.class
+*.jar
+
+# Editor / OS files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
