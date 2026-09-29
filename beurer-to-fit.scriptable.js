@@ -12,11 +12,22 @@
  * Connect (Garmin Connect web > Import Data), keeping the exact measurement
  * date and time. One FIT file per category in the export:
  *
- *   Weight          -> <export name>_Weight.fit            (scale)
+ *   Weight          -> <export name>_Weight.tcx            (scale)
  *                      weight, BMI, body fat, body water, muscle, bone,
  *                      metabolic age
- *   Blood pressure  -> <export name>_Blood_Pressure.fit    (BP monitor)
+ *   Blood pressure  -> <export name>_Blood_Pressure.tcx    (BP monitor)
  *                      systolic, diastolic, MAP, pulse, irregular heartbeat
+ *
+ * The files are FIT files, but get the extension .tcx by default (setting
+ * FILE_EXTENSION below). Reason: on iPhone / iPad the file picker of web pages
+ * such as Garmin Connect's Import Data page greys out ".fit" files, so they
+ * cannot be selected. Garmin reads the file by its content, not by its name,
+ * so a FIT file named ".tcx" or ".gpx" is imported normally (both tested on
+ * an iPhone). ".tcx" is the default rather than ".gpx" because .gpx is
+ * commonly associated with other GPS apps on an iOS device (e.g. hiking or
+ * mapping apps), so a .tcx file is less likely to confuse the user or get
+ * opened by the wrong app; .tcx has no such association. Set FILE_EXTENSION
+ * to 'gpx' for the alternative, or to 'fit' if you want real .fit names.
  *
  * The export may contain either category or both. Only the individual
  * measurements are converted; Beurer's summary tables (Whole day, Morning,
@@ -31,17 +42,54 @@
  * Setup (once):
  *   1. Install the free app "Scriptable" from the App Store.
  *   2. In Scriptable tap "+", paste this whole file, name it "Beurer to FIT".
- *   3. Only for step A below: open the script settings (slider icon), turn on
- *      "Run in App" and, under Share Sheet Inputs, turn on "File URLs".
+ *   3. Only for step A below: open the script settings (slider icon) and turn
+ *      on "File URLs" under Share Sheet Inputs. Leave "Always Run in App" OFF:
+ *      in testing, with it on, sharing a file to the script showed nothing at
+ *      all, with it off the script ran normally.
+ *   4. Optional, for runs you start by hand in Scriptable (step B below): in
+ *      Scriptable's settings (gear icon) open "File Bookmarks", add a
+ *      bookmark named "Downloads" and choose the Downloads folder. The script
+ *      then saves the files there without asking. A bookmark made in the
+ *      settings only works when the script runs inside the Scriptable app, so
+ *      from the share sheet you are asked where to save each file. Shortcuts'
+ *      own "Create File Bookmark" action cannot help here: it bookmarks one
+ *      file, not a folder (confirmed by testing).
  *
  * Usage:
  *   A) From the Beurer app: export the CSV (see below), and in the share
  *      sheet choose Scriptable ("Run Script") and then this script.
  *   B) Or run the script in Scriptable and pick the CSV in the Files picker.
- *   The script shows how many measurements it found, then asks where to save
- *   each FIT file (once per file: <export name>_Weight.fit and/or
- *   <export name>_Blood_Pressure.fit). Per-line details are in the
- *   Scriptable log. Upload the files with Garmin Connect web > Import Data.
+ *   Started by hand with the bookmark, the script lists the newest
+ *   HealthManager*.csv files of the bookmark folder (newest first, other files
+ *   hidden; RECENT_FILES_FROM_BOOKMARK); otherwise the Files picker shows CSV
+ *   files only (PICK_CSV_ONLY).
+ *   The script creates <export name>_Weight.tcx and/or
+ *   <export name>_Blood_Pressure.tcx. Started by hand with the Downloads
+ *   bookmark it saves them there and tells you what it saved; from the share
+ *   sheet, or without the bookmark, it asks where to save each file (the
+ *   Files picker usually opens where you saved last). Per-line details are in
+ *   the Scriptable log. The last popup has a button "Open Garmin Connect"
+ *   (setting OPEN_GARMIN_IMPORT) that opens the Import Data page, where you
+ *   select the files (Browse, or drag and drop).
+ *
+ * Silent flow (SHOW_DIAGNOSTICS = false, AUTO_OPEN_GARMIN = true): a manual
+ * run with the Downloads bookmark saves without asking and opens Garmin
+ * Connect with no popup at all. From the share sheet, saving without asking
+ * is not currently possible (see step 4), and opening Garmin Connect needs
+ * one tap on the final popup's button either way, so nothing is fully silent
+ * there.
+ *
+ * Progress popups (setting SHOW_DIAGNOSTICS): when a file arrives from the
+ * share sheet you see "file received" first, then "converted" (what was
+ * found, and where the script runs), then the result. If a popup says that no
+ * CSV was received, it lists what was received (file URLs, URLs, texts,
+ * images): turn on the matching Share Sheet Inputs in the script settings
+ * ("File URLs", and "Text" if the Beurer app shares the export as text), make
+ * sure "Always Run in App" is OFF, and share the file again. The last popup
+ * you see shows how far the script got: no popup at all = it was not started
+ * (first check that "Always Run in App" is OFF); only "file received" = it
+ * stopped while reading or converting; "converted" but no result = it
+ * stopped while saving.
  *
  * How to export in the app:
  *   HealthManager Pro > Export > choose period > categories "Weight" and/or
@@ -134,6 +182,76 @@ const VERSION = '1.0';
 // Setting: time zone of the measurement times, as an IANA name such as
 // 'Europe/London' or 'America/Chicago'. null = this device's time zone.
 const TIME_ZONE = null;
+
+// Setting: extension of the saved files (without the dot). The files are FIT
+// files in any case. 'tcx' (default) or 'gpx' let iOS select them in a web
+// page's file picker (see the top of this file); use 'fit' for real .fit
+// names. 'tcx' is the default because .gpx is commonly claimed by other GPS
+// apps on iOS, which .tcx normally isn't.
+const FILE_EXTENSION = 'tcx';
+// The extension actually used: a leading dot, spaces and capitals are ignored.
+const OUTPUT_EXTENSION = String(FILE_EXTENSION).trim().replace(/^\.+/, '').toLowerCase() || 'tcx';
+
+// Setting: name of the Scriptable file bookmark (Scriptable settings > File
+// Bookmarks) for the folder the files are saved to, normally Downloads.
+// If it does not exist, or cannot be used, you are asked where to save.
+const SAVE_FOLDER_BOOKMARK = 'Downloads';
+
+// Setting: show a short popup when a file arrives from the share sheet or
+// Shortcuts ("file received ..., tap OK to convert"). It confirms that the
+// script was started and what it got. Set to false once everything works.
+const SHOW_DIAGNOSTICS = true;
+
+// Setting: when you start the script by hand, show only CSV files in the Files
+// picker. The picker can filter by file type but not by file name. Set to
+// false to see all files.
+const PICK_CSV_ONLY = true;
+
+// Setting: the last popup, shown after the files are saved, gets a button that
+// opens Garmin Connect's Import Data page. 'safari' = in the Safari app,
+// 'inapp' = in a browser view inside Scriptable, 'off' = no button.
+// Caution: if the Garmin Connect app is installed, iOS may open the link in
+// that app instead of Safari; then try the URL
+// 'x-safari-https://connect.garmin.com/app/import-data' (forces Safari).
+const OPEN_GARMIN_IMPORT = 'safari';
+const GARMIN_IMPORT_URL = 'https://connect.garmin.com/app/import-data';
+
+// Setting: silent flow. true = once the files are saved, open the Garmin page
+// at once, without the final popup and its button (OPEN_GARMIN_IMPORT must not
+// be 'off'). For a run without any popup also set SHOW_DIAGNOSTICS = false.
+const AUTO_OPEN_GARMIN = false;
+
+// Settings: when you start the script by hand and the SAVE_FOLDER_BOOKMARK
+// folder is available, list its newest CSV files, newest first and with all
+// other files hidden, instead of showing the Files picker (which greys out
+// other files but cannot hide them or sort them). CSV_NAME_PREFIX: only files
+// whose name starts with this text ('' = any CSV). "Other file..." in the list
+// opens the Files picker.
+const RECENT_FILES_FROM_BOOKMARK = true;
+const CSV_NAME_PREFIX = 'HealthManager';
+const RECENT_FILES_SHOWN = 6;
+
+// Setting: after a successful conversion, rename the source CSV by appending
+// PROCESSED_CSV_SUFFIX (so it no longer ends in ".csv"). Garmin Connect's
+// Import Data page also accepts plain .csv weight files, so without this a
+// Downloads folder holding both the Beurer export and the generated .tcx
+// lets you pick the wrong one there. A file already renamed, or a file whose
+// source was shared text rather than a real file, is left alone. Renaming is
+// best-effort: any failure (e.g. no write access to a shared file) is logged
+// and does not stop the run.
+const RENAME_PROCESSED_CSV = true;
+const PROCESSED_CSV_SUFFIX = '.processed';
+
+// Setting: only convert measurements newer than the last successful run, per
+// category (weight, blood pressure), instead of every measurement in the CSV
+// every time. Needs a usable SAVE_FOLDER_BOOKMARK to remember where it left
+// off (in INCREMENTAL_STATE_FILE there); without one it just runs a full
+// conversion, as if this were false. Off by default: a full run is simpler
+// to reason about, and this is most useful for someone importing on a
+// recurring schedule who wants to avoid re-importing the same readings
+// (particularly blood pressure, which Garmin Connect does not de-duplicate).
+const INCREMENTAL = false;
+const INCREMENTAL_STATE_FILE = 'beurer-to-fit-state.json';
 
 // ---------------------------------------------------------------------------
 // FIT constants (from the Garmin FIT SDK profile)
@@ -587,6 +705,10 @@ function buildFit(fileType, globalMesg, fields, rows) {
 // ---------------------------------------------------------------------------
 
 /** Shows a message and waits for "OK". */
+function sleep(ms) {
+  return new Promise((resolve) => Timer.schedule(ms, false, () => resolve()));
+}
+
 async function showMessage(title, message) {
   const alert = new Alert();
   alert.title = title;
@@ -595,13 +717,169 @@ async function showMessage(title, message) {
   await alert.present();
 }
 
-/** The CSV path: from the share sheet / Shortcuts, else from the Files picker. */
-async function pickInputFile() {
-  if (typeof args !== 'undefined' && args.fileURLs && args.fileURLs.length > 0) {
-    return args.fileURLs[0];
+/** "28.09 14:05" (local time) */
+function shortDate(date) {
+  if (!date) return '??.?? ??:??';
+  const p = (n) => String(n).padStart(2, '0');
+  return `${p(date.getDate())}.${p(date.getMonth() + 1)} ${p(date.getHours())}:${p(date.getMinutes())}`;
+}
+
+/** The newest CSV files in a folder: [{ name, path, modified, placeholder }], newest first. */
+function listRecentCsv(folder) {
+  const fm = FileManager.local();
+  const prefix = String(CSV_NAME_PREFIX).toLowerCase();
+  const found = [];
+  for (const raw of fm.listContents(folder)) {
+    let name = raw;
+    let placeholder = false;
+    const cloud = /^\.(.+)\.icloud$/i.exec(raw); // iCloud file that is not downloaded yet
+    if (cloud) {
+      name = cloud[1];
+      placeholder = true;
+    } else if (raw.startsWith('.')) {
+      continue;
+    }
+    if (!/\.csv$/i.test(name)) continue;
+    if (prefix && !name.toLowerCase().startsWith(prefix)) continue;
+    let modified = null;
+    try {
+      modified = fm.modificationDate(fm.joinPath(folder, raw));
+    } catch (err) {
+      modified = null;
+    }
+    found.push({ name, path: fm.joinPath(folder, name), modified, placeholder });
   }
-  const picked = await DocumentPicker.openFile();
+  found.sort((a, b) => (b.modified ? b.modified.getTime() : 0) - (a.modified ? a.modified.getTime() : 0));
+  return found.slice(0, Math.max(1, RECENT_FILES_SHOWN));
+}
+
+/**
+ * Shows the newest CSV files of the save folder as a list. Returns the chosen
+ * path, null if you cancelled, or undefined if there is no list to show (then
+ * the Files picker is used).
+ */
+async function chooseFromRecent() {
+  if (!RECENT_FILES_FROM_BOOKMARK) return undefined;
+  const folder = saveFolder();
+  if (!folder) return undefined;
+  let files;
+  try {
+    files = listRecentCsv(folder);
+  } catch (err) {
+    console.log(`Could not list "${SAVE_FOLDER_BOOKMARK}": ${err && err.message}`);
+    return undefined;
+  }
+  if (files.length === 0) return undefined;
+
+  const alert = new Alert();
+  alert.title = 'Beurer to FIT: choose the export';
+  alert.message = `Newest first, from "${SAVE_FOLDER_BOOKMARK}"`;
+  for (const f of files) {
+    alert.addAction(`${shortDate(f.modified)}  ${f.name.replace(/^HealthManager_Pro_Export[ _-]*/i, '')}`);
+  }
+  alert.addAction('Other file...');
+  alert.addCancelAction('Cancel');
+  const index = await alert.presentSheet();
+  if (index < 0) return null;
+  if (index >= files.length) return undefined; // "Other file..."
+  const chosen = files[index];
+  try {
+    await FileManager.local().downloadFileFromiCloud(chosen.path); // safe for files that are already local
+  } catch (err) {
+    console.log(`Download from iCloud failed: ${err && err.message}`);
+  }
+  return chosen.path;
+}
+
+/** Asks for the CSV: the list of recent files, else the Files picker. null = cancelled. */
+async function pickInputFile() {
+  const recent = await chooseFromRecent();
+  if (recent === null) return null;
+  if (recent) return recent;
+  const picked = PICK_CSV_ONLY
+    ? await DocumentPicker.open(['public.comma-separated-values-text'])
+    : await DocumentPicker.openFile();
   return Array.isArray(picked) ? picked[0] : picked;
+}
+
+// A Beurer weight / blood pressure table starts with a header row "Date;Time;...".
+const CSV_TEXT_RE = /(^|\n)\s*Date;Time;/i;
+
+/** The arguments passed in by the share sheet or Shortcuts (empty lists if none). */
+function sharedArgs() {
+  const a = typeof args !== 'undefined' ? args : {};
+  const list = (x) => (Array.isArray(x) ? x : []);
+  return {
+    fileURLs: list(a.fileURLs),
+    urls: list(a.urls),
+    texts: list(a.plainTexts),
+    images: list(a.images),
+    shortcut: a.shortcutParameter === undefined || a.shortcutParameter === null ? null : a.shortcutParameter,
+  };
+}
+
+/** A "file://..." URL -> plain path (spaces etc. decoded); a plain path stays as it is. */
+function fileUrlToPath(value) {
+  if (!/^file:\/\//i.test(value)) return value;
+  const raw = value.replace(/^file:\/\//i, '');
+  try {
+    return decodeURIComponent(raw);
+  } catch (err) {
+    return raw;
+  }
+}
+
+/** The CSV given to the script from outside: { path, via } or { text, via }, or null. */
+function findSharedInput() {
+  const shared = sharedArgs();
+  for (const f of shared.fileURLs) {
+    if (typeof f === 'string' && f) return { path: fileUrlToPath(f), via: 'share sheet (file)' };
+  }
+  for (const u of shared.urls) {
+    if (typeof u === 'string' && /^file:\/\//i.test(u)) return { path: fileUrlToPath(u), via: 'share sheet (link to a file)' };
+  }
+  for (const t of shared.texts) {
+    if (typeof t === 'string' && CSV_TEXT_RE.test(t)) return { text: t, via: 'share sheet (text)' };
+  }
+  if (typeof shared.shortcut === 'string') {
+    if (CSV_TEXT_RE.test(shared.shortcut)) return { text: shared.shortcut, via: 'Shortcuts (text)' };
+    if (shared.shortcut.startsWith('/') || /^file:\/\//i.test(shared.shortcut)) {
+      return { path: fileUrlToPath(shared.shortcut), via: 'Shortcuts (file)' };
+    }
+  }
+  return null;
+}
+
+/** Where the script is running, in words. */
+function runContext() {
+  try {
+    if (config.runsInActionExtension) return 'the share sheet extension';
+    if (config.runsInApp) return 'the Scriptable app';
+    if (config.runsWithSiri) return 'Siri / Shortcuts';
+    return 'another context (widget, home screen, ...)';
+  } catch (err) {
+    return 'unknown';
+  }
+}
+
+/**
+ * True only when the script runs inside the Scriptable app. File bookmarks
+ * (Scriptable's settings) cannot be used anywhere else, so FileManager is not
+ * touched elsewhere at all; the first version, which worked from the share
+ * sheet, did not use it either.
+ */
+function runsInApp() {
+  try {
+    return config.runsInApp === true;
+  } catch (err) {
+    return false;
+  }
+}
+
+/** "File: name.csv" or "Text: 3456 characters" (only from the arguments, nothing else is touched). */
+function describeInput(input) {
+  if (input.text !== undefined) return `Text: ${input.text.length} characters`;
+  return `File: ${input.path.split('/').pop()}`;
 }
 
 /** Bytes -> string, one character per byte (same as reading the file as latin1). */
@@ -645,25 +923,216 @@ function makeTimeZoneConverter() {
   };
 }
 
+/** 'safari', 'inapp' or 'off' */
+function garminMode() {
+  const mode = String(OPEN_GARMIN_IMPORT).toLowerCase();
+  return mode === 'safari' || mode === 'inapp' ? mode : 'off';
+}
+
+/** Opens Garmin Connect's Import Data page. */
+async function openGarmin() {
+  try {
+    if (garminMode() === 'inapp') {
+      await Safari.openInApp(GARMIN_IMPORT_URL, false);
+    } else {
+      Safari.open(GARMIN_IMPORT_URL);
+      // Keep the script alive for a moment: ending it right away can cancel the
+      // request when the script runs in the share sheet extension.
+      await sleep(1500);
+    }
+  } catch (err) {
+    console.log(`Could not open ${GARMIN_IMPORT_URL}: ${err && err.message}`);
+  }
+}
+
+/**
+ * The last popup, shown when the files are saved. With OPEN_GARMIN_IMPORT it
+ * has a button that opens Garmin Connect's Import Data page.
+ */
+async function showFinal(title, message) {
+  if (garminMode() === 'off') {
+    await showMessage(title, message);
+    return;
+  }
+  const alert = new Alert();
+  alert.title = title;
+  alert.message = message;
+  alert.addAction('Open Garmin Connect');
+  alert.addCancelAction('Close');
+  const index = await alert.present();
+  if (index === 0) await openGarmin(); // "Close" gives -1
+}
+
+/**
+ * Ends a successful run: open Garmin at once (AUTO_OPEN_GARMIN), or show the
+ * final popup. AUTO_OPEN_GARMIN only takes effect inside the Scriptable app:
+ * in testing, opening Safari without a preceding tap worked when the script
+ * ran in the app but not when it ran from the share sheet; from there the
+ * final popup with its button is shown instead, and needs one tap.
+ */
+async function finish(title, message) {
+  if (AUTO_OPEN_GARMIN && garminMode() !== 'off' && runsInApp()) {
+    console.log(message);
+    await openGarmin();
+    return;
+  }
+  await showFinal(title, message);
+}
+
+/**
+ * Renames the source CSV after a successful conversion, so Garmin Connect's
+ * file picker (it also accepts plain .csv weight files) no longer offers it
+ * next to the generated .tcx. csvPath is null when the source was shared
+ * text, not a real file.
+ */
+async function renameProcessedCsv(csvPath) {
+  if (!RENAME_PROCESSED_CSV || !csvPath) return;
+  const suffix = String(PROCESSED_CSV_SUFFIX || '');
+  if (!suffix || csvPath.toLowerCase().endsWith(suffix.toLowerCase())) return;
+  try {
+    FileManager.local().move(csvPath, csvPath + suffix);
+    console.log(`Renamed the source CSV (added "${suffix}") so it won't show up in Garmin Connect's file picker`);
+  } catch (err) {
+    console.log(`Could not rename the source CSV, left as .csv: ${err && err.message}`);
+  }
+}
+
+/** Path of the folder behind SAVE_FOLDER_BOOKMARK, or null if it is not available. */
+function saveFolder() {
+  try {
+    const fm = FileManager.local();
+    return fm.bookmarkExists(SAVE_FOLDER_BOOKMARK) ? fm.bookmarkedPath(SAVE_FOLDER_BOOKMARK) : null;
+  } catch (err) {
+    return null;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Incremental mode: remember the newest timestamp written per category, so a
+// later run can skip everything at or before it. Best-effort throughout: any
+// failure to read or write the state file just falls back to a full run.
+// ---------------------------------------------------------------------------
+
+/** JS string -> byte array (ASCII/Latin-1; the state file is plain JSON). */
+function asciiBytes(text) {
+  const bytes = [];
+  for (let i = 0; i < text.length; i++) bytes.push(text.charCodeAt(i) & 0xff);
+  return bytes;
+}
+
+/** { weight?: <utcMs>, bloodPressure?: <utcMs> }, or {} if there is none yet. */
+function loadIncrementalState(folder) {
+  const fm = FileManager.local();
+  const path = fm.joinPath(folder, INCREMENTAL_STATE_FILE);
+  try {
+    if (!fm.fileExists(path)) return {};
+    const parsed = JSON.parse(bytesToLatin1(Data.fromFile(path).getBytes()));
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch (err) {
+    console.log(`Could not read "${INCREMENTAL_STATE_FILE}" (${err && err.message}); running a full conversion for this part`);
+    return {};
+  }
+}
+
+function saveIncrementalState(folder, state) {
+  try {
+    const fm = FileManager.local();
+    fm.write(fm.joinPath(folder, INCREMENTAL_STATE_FILE), Data.fromBytes(asciiBytes(JSON.stringify(state))));
+  } catch (err) {
+    console.log(`Could not save "${INCREMENTAL_STATE_FILE}" (${err && err.message}); the next run may repeat these rows`);
+  }
+}
+
+/** Keeps the newest utcMs seen for a category ('weight' or 'bloodPressure'). */
+function updateIncrementalState(state, category, utcMs) {
+  if (typeof state[category] !== 'number' || utcMs > state[category]) state[category] = utcMs;
+}
+
+/** Writes the files into the folder (replacing same-named files); returns lines for the message. */
+function saveToFolder(folder, outputs) {
+  const fm = FileManager.local();
+  return outputs.map((out) => {
+    const target = fm.joinPath(folder, out.name);
+    const replaced = fm.fileExists(target);
+    fm.write(target, Data.fromBytes(out.bytes));
+    if (!fm.fileExists(target)) throw new Error(`${out.name} was not written`);
+    return `\u2022 ${out.name}${replaced ? ' (replaced an existing file)' : ''}`;
+  });
+}
+
 async function main() {
-  const inputPath = await pickInputFile();
-  if (!inputPath) throw new Error('No file selected');
-  const baseName = fileBaseName(inputPath);
+  // 1. What did we get? Say so first, before anything else can go wrong.
+  const shared = findSharedInput();
+  let baseName;
+  let content;
+  let sourceCsvPath = null; // set only when the source is a real file, not shared text
+
+  if (shared) {
+    if (SHOW_DIAGNOSTICS) {
+      await showMessage(
+        'Beurer to FIT: file received',
+        `${describeInput(shared)}\nReceived via: ${shared.via}\n\nTap OK to convert.`,
+      );
+    }
+    if (shared.text !== undefined) {
+      baseName = 'HealthManager_Pro_Export';
+      content = shared.text;
+    } else {
+      baseName = fileBaseName(shared.path);
+      sourceCsvPath = shared.path;
+      // Raw bytes -> one character per byte; the values we need are plain ASCII.
+      content = bytesToLatin1(Data.fromFile(shared.path).getBytes());
+    }
+  } else {
+    const got = sharedArgs();
+    const total = got.fileURLs.length + got.urls.length + got.texts.length + got.images.length + (got.shortcut === null ? 0 : 1);
+    if (total > 0 || !runsInApp()) {
+      // Something was shared but it is no usable CSV, or we run where the Files
+      // picker may not show up: explain instead of trying and staying silent.
+      await showMessage(
+        'Beurer to FIT: no CSV received',
+        `Received: file URLs ${got.fileURLs.length}, URLs ${got.urls.length}, texts ${got.texts.length}, ` +
+          `images ${got.images.length}${got.shortcut === null ? '' : ', Shortcuts input 1'}.\n` +
+          `Running in: ${runContext()}.\n\n` +
+          'In this script\'s settings turn on "File URLs" under Share Sheet Inputs (and "Text" if the Beurer ' +
+          'app shares the export as text), and make sure "Always Run in App" is OFF. Then share the CSV again.',
+      );
+      return;
+    }
+    // Started by hand inside the app: pick the CSV.
+    const inputPath = await pickInputFile();
+    if (inputPath === null) return; // cancelled in the list
+    if (!inputPath) throw new Error('No file selected');
+    baseName = fileBaseName(inputPath);
+    sourceCsvPath = inputPath;
+    content = bytesToLatin1(Data.fromFile(inputPath).getBytes());
+  }
 
   const zone = makeTimeZoneConverter();
   console.log(`Time zone: ${zone.name}`);
-
-  // Raw bytes -> one character per byte; the values we need are plain ASCII.
-  const content = bytesToLatin1(Data.fromFile(inputPath).getBytes());
   const tables = parseBeurerCsv(content);
 
+  let incrementalFolder = null;
+  let incrementalState = {};
+  if (INCREMENTAL) {
+    incrementalFolder = saveFolder();
+    if (incrementalFolder) incrementalState = loadIncrementalState(incrementalFolder);
+    else console.log(`Incremental mode needs a usable "${SAVE_FOLDER_BOOKMARK}" bookmark; running a full conversion instead.`);
+  }
+  let anyParsedRows = false;
+
   const summary = [];
-  const outputs = []; // { name, bytes }
+  const outputs = []; // { name, bytes, category, maxUtcMs }
 
   if (tables.weight) {
     console.log('Weight:');
-    const rows = prepare(tables.weight, zone.toUtcMs,
+    let rows = prepare(tables.weight, zone.toUtcMs,
       ['weight', 'bmi', 'fat', 'water', 'musclePercent', 'bone', 'metabolicAge']);
+    const parsedCount = rows.length;
+    anyParsedRows = anyParsedRows || parsedCount > 0;
+    if (incrementalFolder && typeof incrementalState.weight === 'number') {
+      rows = rows.filter((m) => m.utcMs > incrementalState.weight);
+    }
     for (const m of rows) {
       const muscle = m.muscleKg === null ? '-' : `${m.muscleKg} kg (${m.musclePercent} %)`;
       console.log(
@@ -674,10 +1143,14 @@ async function main() {
     }
     if (rows.length > 0) {
       outputs.push({
-        name: `${baseName}_Weight.fit`,
+        name: `${baseName}_Weight.${OUTPUT_EXTENSION}`,
         bytes: buildFit(FILE_TYPE.WEIGHT, MESG.WEIGHT_SCALE, WEIGHT_SCALE_FIELDS, rows),
+        category: 'weight',
+        maxUtcMs: rows[rows.length - 1].utcMs, // prepare() sorts ascending
       });
       summary.push(`Weight: ${rows.length} measurement(s)`);
+    } else if (incrementalFolder && parsedCount > 0) {
+      summary.push('Weight: no new measurements since the last run');
     } else {
       summary.push('Weight: table has no measurements');
     }
@@ -685,7 +1158,12 @@ async function main() {
 
   if (tables.bloodPressure) {
     console.log('Blood pressure:');
-    const rows = prepare(tables.bloodPressure, zone.toUtcMs, ['sys', 'dia', 'map', 'pulse', 'heartRateType']);
+    let rows = prepare(tables.bloodPressure, zone.toUtcMs, ['sys', 'dia', 'map', 'pulse', 'heartRateType']);
+    const parsedCount = rows.length;
+    anyParsedRows = anyParsedRows || parsedCount > 0;
+    if (incrementalFolder && typeof incrementalState.bloodPressure === 'number') {
+      rows = rows.filter((m) => m.utcMs > incrementalState.bloodPressure);
+    }
     for (const m of rows) {
       const rhythm = m.heartRateType === null ? '-'
         : m.heartRateType === HEART_RATE_TYPE.IRREGULAR ? 'irregular' : 'regular';
@@ -696,24 +1174,95 @@ async function main() {
     }
     if (rows.length > 0) {
       outputs.push({
-        name: `${baseName}_Blood_Pressure.fit`,
+        name: `${baseName}_Blood_Pressure.${OUTPUT_EXTENSION}`,
         bytes: buildFit(FILE_TYPE.BLOOD_PRESSURE, MESG.BLOOD_PRESSURE, BLOOD_PRESSURE_FIELDS, rows),
+        category: 'bloodPressure',
+        maxUtcMs: rows[rows.length - 1].utcMs,
       });
       summary.push(`Blood pressure: ${rows.length} measurement(s)`);
+    } else if (incrementalFolder && parsedCount > 0) {
+      summary.push('Blood pressure: no new measurements since the last run');
     } else {
       summary.push('Blood pressure: table has no measurements');
     }
   }
 
-  if (outputs.length === 0) throw new Error('No measurements found, no FIT file written');
+  if (outputs.length === 0) {
+    if (incrementalFolder && anyParsedRows) {
+      await showMessage('Beurer to FIT: up to date', `${summary.join('\n')}\n\nNo new measurements since the last run.`);
+      return;
+    }
+    throw new Error('No measurements found, no FIT file written');
+  }
 
-  await showMessage(
-    `Beurer to FIT ${VERSION}`,
-    `${summary.join('\n')}\nTime zone: ${zone.name}\n\n` +
-      `Next you are asked where to save ${outputs.length === 1 ? 'the file' : 'each file'}.`,
-  );
+  if (shared && SHOW_DIAGNOSTICS) {
+    await showMessage(
+      'Beurer to FIT: converted',
+      `Read ${(content.length / 1024).toFixed(1)} KB.\n${summary.join('\n')}\nRunning in: ${runContext()}\n\nTap OK to save.`,
+    );
+  }
+
+  const title = `Beurer to FIT ${VERSION}`;
+  const info = `${summary.join('\n')}\nTime zone: ${zone.name}`;
+  const note = OUTPUT_EXTENSION === 'fit' ? ''
+    : `\n\nThe output is FIT files named .${OUTPUT_EXTENSION} so that iOS lets you select them in Garmin Connect web.`;
+
+  // Any context: a settings bookmark is unusable in the share sheet, where
+  // "folder" is then null and you are asked where to save (see step 4 above).
+  const folder = saveFolder();
+  let saved = null;
+  if (folder) {
+    try {
+      saved = saveToFolder(folder, outputs);
+    } catch (err) {
+      // e.g. the bookmark is stale: fall through to the save dialog
+      console.log(`Could not save to the "${SAVE_FOLDER_BOOKMARK}" bookmark (${err && err.message}); asking where to save`);
+    }
+  }
+  if (saved) {
+    if (incrementalFolder) {
+      for (const out of outputs) updateIncrementalState(incrementalState, out.category, out.maxUtcMs);
+      saveIncrementalState(incrementalFolder, incrementalState);
+    }
+    await renameProcessedCsv(sourceCsvPath);
+    await finish(title, `${info}\n\nSaved to "${SAVE_FOLDER_BOOKMARK}":\n${saved.join('\n')}${note}`);
+    return;
+  }
+
+  if (SHOW_DIAGNOSTICS) {
+    await showMessage(
+      title,
+      `${info}\n\nNo usable "${SAVE_FOLDER_BOOKMARK}" bookmark here: next you are asked where to save ` +
+        `${outputs.length === 1 ? 'the file' : 'each file'}.` +
+        (runsInApp()
+          ? `\nTip: a Scriptable file bookmark named "${SAVE_FOLDER_BOOKMARK}" saves them without asking.`
+          : `\nFrom the share sheet this is currently unavoidable: a bookmark made in Scriptable's settings only works inside the app, and Shortcuts' "Create File Bookmark" action bookmarks a single file, not a folder.`) +
+        note,
+    );
+  }
+  const savedNames = [];
+  const savedOutputs = [];
   for (const out of outputs) {
-    await DocumentPicker.exportData(Data.fromBytes(out.bytes), out.name);
+    try {
+      const destination = await DocumentPicker.exportData(Data.fromBytes(out.bytes), out.name);
+      // an empty list means nothing was saved; anything else counts as saved
+      if (!(Array.isArray(destination) && destination.length === 0)) {
+        savedNames.push(out.name);
+        savedOutputs.push(out);
+      }
+    } catch (err) {
+      console.log(`Not saved: ${out.name} (${err && err.message})`);
+    }
+  }
+  if (savedNames.length === 0) {
+    await showMessage(title, 'Nothing was saved.');
+  } else {
+    if (incrementalFolder) {
+      for (const out of savedOutputs) updateIncrementalState(incrementalState, out.category, out.maxUtcMs);
+      saveIncrementalState(incrementalFolder, incrementalState);
+    }
+    await renameProcessedCsv(sourceCsvPath);
+    await finish(title, `Saved ${savedNames.length} file(s):\n${savedNames.map((n) => `\u2022 ${n}`).join('\n')}`);
   }
 }
 
