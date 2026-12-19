@@ -4,7 +4,7 @@
  * beurer-to-fit.scriptable.js
  *
  * Version:  1.0
- * Created:  2026-09-28
+ * Created:  2026-12-19
  *
  * Scriptable (iPhone / iPad) version of beurer-to-fit.js. Converts a "beurer
  * HealthManager Pro" export (CSV) with measurements from Beurer devices
@@ -12,11 +12,14 @@
  * Connect (Garmin Connect web > Import Data), keeping the exact measurement
  * date and time. One FIT file per category in the export:
  *
- *   Weight          -> <export name>_Weight.tcx            (scale)
+ *   Weight          -> BeurerWeight.tcx                    (scale)
  *                      weight, BMI, body fat, body water, muscle, bone,
  *                      metabolic age
- *   Blood pressure  -> <export name>_Blood_Pressure.tcx    (BP monitor)
+ *   Blood pressure  -> BeurerBloodPressure.tcx             (BP monitor)
  *                      systolic, diastolic, MAP, pulse, irregular heartbeat
+ *
+ * The names are set by OUTPUT_NAME_WEIGHT / OUTPUT_NAME_BLOOD_PRESSURE; if a
+ * name is already taken in the save folder, "-2", "-3", ... is added.
  *
  * The files are FIT files, but get the extension .tcx by default (setting
  * FILE_EXTENSION below). Reason: on iPhone / iPad the file picker of web pages
@@ -42,8 +45,8 @@
  * Setup (once):
  *   1. Install the free app "Scriptable" from the App Store.
  *   2. In Scriptable tap "+", paste this whole file, name it "Beurer to FIT".
- *   3. Only for step A below: open the script settings (slider icon) and turn
- *      on "File URLs" under Share Sheet Inputs. Leave "Always Run in App" OFF:
+ *   3. Only for step A below: open the script settings (slider icon) and
+ *      select "File URLs" under Share Sheet > Share Sheet Inputs. Leave "Always Run in App" OFF:
  *      in testing, with it on, sharing a file to the script showed nothing at
  *      all, with it off the script ran normally.
  *   4. Optional, for runs you start by hand in Scriptable (step B below): in
@@ -63,8 +66,7 @@
  *   HealthManager*.csv files of the bookmark folder (newest first, other files
  *   hidden; RECENT_FILES_FROM_BOOKMARK); otherwise the Files picker shows CSV
  *   files only (PICK_CSV_ONLY).
- *   The script creates <export name>_Weight.tcx and/or
- *   <export name>_Blood_Pressure.tcx. Started by hand with the Downloads
+ *   The script creates BeurerWeight.tcx and/or BeurerBloodPressure.tcx. Started by hand with the Downloads
  *   bookmark it saves them there and tells you what it saved; from the share
  *   sheet, or without the bookmark, it asks where to save each file (the
  *   Files picker usually opens where you saved last). Per-line details are in
@@ -77,13 +79,15 @@
  * Connect with no popup at all. From the share sheet, saving without asking
  * is not currently possible (see step 4), and opening Garmin Connect needs
  * one tap on the final popup's button either way, so nothing is fully silent
- * there.
+ * there. For a fully silent flow from the share sheet, use Beurer-to-Garmin.js
+ * inside an Apple Shortcut instead (see the README: Shortcuts + Scriptable).
  *
  * Progress popups (setting SHOW_DIAGNOSTICS): when a file arrives from the
  * share sheet you see "file received" first, then "converted" (what was
  * found, and where the script runs), then the result. If a popup says that no
  * CSV was received, it lists what was received (file URLs, URLs, texts,
- * images): turn on the matching Share Sheet Inputs in the script settings
+ * images): select the matching inputs under Share Sheet > Share Sheet Inputs
+ * in the script settings
  * ("File URLs", and "Text" if the Beurer app shares the export as text), make
  * sure "Always Run in App" is OFF, and share the file again. The last popup
  * you see shows how far the script got: no popup at all = it was not started
@@ -92,8 +96,9 @@
  * stopped while saving.
  *
  * How to export in the app:
- *   HealthManager Pro > Export > choose period > categories "Weight" and/or
- *   "Blood pressure" > CSV
+ *   HealthManager Pro > Menu (top left) > Export data (in the Services
+ *   section) > choose period > categories "Weight" and/or "Blood pressure" >
+ *   Format CSV > Share
  *
  * ---------------------------------------------------------------------------
  * Input: the Beurer export exactly as the app writes it (not edited), e.g.
@@ -128,7 +133,7 @@
  *
  *   Beurer column   Unit   FIT field (weight_scale)   Notes
  *   Date            -      timestamp                  dd.mm.yyyy
- *   Time            -      timestamp                  hh:mm, local time (see --tz)
+ *   Time            -      timestamp                  hh:mm, local time (see TIME_ZONE)
  *   kg              kg     weight                     required
  *   BMI             kg/m²  bmi                        if empty: weight / height²
  *   Body fat        %      percent_fat
