@@ -35,7 +35,7 @@ Pick one of the four versions, listed in order of preference, and provide it wit
 
 **1. Shortcuts + Scriptable** (directly on your iPhone / iPad, **recommended**: fully automatic and silent, no tap needed once set up): see [Shortcuts + Scriptable](#shortcuts--scriptable-iphone--ipad) below.
 
-**2. Scriptable** (on your iPhone / iPad, run by hand or from the share sheet; simpler to set up, but from the share sheet it asks where to save and needs a tap to open Garmin Connect): see [Scriptable](#scriptable-iphone--ipad) below.
+**2. Scriptable** (on your iPhone / iPad, without shortcut, run by hand or from the share sheet; simpler to set up, but from the share sheet it asks where to save and needs a tap to open Garmin Connect): see [Scriptable](#scriptable-iphone--ipad) below.
 
 **3. Node.js** (on a computer running Node.js 16 or newer; developed and tested with Node.js 22)
 
