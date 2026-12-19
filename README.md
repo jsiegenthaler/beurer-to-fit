@@ -31,25 +31,25 @@ Use the file exactly as the app writes it; do not edit it. Save the file, or ope
 
 ### 2. Convert
 
-Pick one of the four versions, and provide it with the CSV file:
+Pick one of the four versions, listed in order of preference, and provide it with the CSV file:
 
-**Node.js** (needs Node.js 16 or newer; developed and tested with Node.js 22)
+**1. Shortcuts + Scriptable** (directly on your iPhone / iPad, **recommended**: fully automatic and silent, no tap needed once set up): see [Shortcuts + Scriptable](#shortcuts--scriptable-iphone--ipad) below.
+
+**2. Scriptable** (on your iPhone / iPad, run by hand or from the share sheet; simpler to set up, but from the share sheet it asks where to save and needs a tap to open Garmin Connect): see [Scriptable](#scriptable-iphone--ipad) below.
+
+**3. Node.js** (on a computer running Node.js 16 or newer; developed and tested with Node.js 22)
 
 ```
 node beurer-to-fit.js examples/sample-export.csv
 ```
 
-**Java** (needs Java 8 or newer; get `beurer-to-fit.jar` from the [Releases](../../releases) page, or see [Building the jar](#building-the-jar))
+**4. Java** (on a computer running Java 8 or newer; get `beurer-to-fit.jar` from the [Releases](../../releases) page, or see [Building the jar](#building-the-jar))
 
 ```
 java -jar beurer-to-fit.jar examples/sample-export.csv
 ```
 
-**Shortcuts + Scriptable** (iPhone / iPad, **recommended**: fully automatic and silent, no tap needed once set up): see [Shortcuts + Scriptable](#shortcuts--scriptable-iphone--ipad) below.
-
-**Scriptable** (iPhone / iPad, run by hand or from the share sheet; simpler to set up, but from the share sheet it asks where to save and needs a tap to open Garmin Connect): see [Scriptable](#scriptable-iphone--ipad) below.
-
-The FIT files are written next to the CSV (or into the folder you give as a second argument). One file is created per category found in the export. The Node.js and Java versions name them after the CSV, with a `.fit` extension; the two Scriptable versions (see [below](#scriptable-iphone--ipad)) use short, fixed names instead, with a `.tcx` extension so iOS lets you select them in Garmin Connect's file picker — same FIT content either way, just shorter and easier to read on a phone screen. If that exact name is already taken in the save folder (an earlier, not-yet-imported run), `-2`, `-3`, ... is added, so a repeat conversion never silently overwrites a file you haven't imported yet:
+The Node.js and Java versions write the FIT files next to the CSV (or into the folder you give as a second argument); the Scriptable versions save them to Downloads (plain Scriptable from the share sheet asks where). One file is created per category found in the export. The Node.js and Java versions name them after the CSV, with a `.fit` extension; the two Scriptable versions (see [below](#scriptable-iphone--ipad)) use short, fixed names instead, with a `.tcx` extension so iOS lets you select them in Garmin Connect's file picker — same FIT content either way, just shorter and easier to read on a phone screen. If that exact name is already taken in the save folder (an earlier, not-yet-imported run), `-2`, `-3`, ... is added, so a repeat conversion never silently overwrites a file you haven't imported yet:
 
 | Category in the CSV | Node.js / Java output               | Scriptable output (or `-2`, `-3`, ... if taken) |
 | -------------------- | ------------------------------------ | ------------------------------------------------ |
