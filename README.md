@@ -2,7 +2,9 @@
 
 Convert a **beurer HealthManager Pro** CSV export (weight / body composition and blood pressure) into **FIT files** that you can import into **Garmin Connect** with the exact date **and time** of every measurement.
 
-FIT is Garmin's own openly published file format, not exclusive to Garmin Connect. The two Scriptable versions are built specifically around Garmin Connect's iOS quirks (the `.tcx` naming workaround, the Import Data page, the SSO login) and are less likely to suit a different destination as-is. The Node.js and Java versions just write plain `.fit` files, so they're useful for feeding other software that reads FIT too (see [Other apps that can use FIT files](#other-apps-that-can-use-fit-files) further down).
+FIT is Garmin's own openly published file format, not exclusive to Garmin Connect.
+
+Four versions are provided to convert the CSV file to FIT files: two run directly on an iPhone / iPad (**Shortcuts + Scriptable** and **Scriptable**), and two on a computer (**Node.js** and **Java**). The two Scriptable versions are built specifically around Garmin Connect's iOS quirks (the `.tcx` naming workaround, the Import Data page, the SSO login) and are less likely to suit a different destination as-is. The Node.js and Java versions just write plain `.fit` files, so they're useful for feeding other software that reads FIT too (see [Other apps that can use FIT files](#other-apps-that-can-use-fit-files) further down).
 
 - **Weight file**: weight, BMI, body fat, body water, muscle, bone mass, metabolic age
 - **Blood pressure file**: systolic, diastolic, mean arterial pressure, pulse, irregular heartbeat
