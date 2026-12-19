@@ -124,7 +124,7 @@ The Shortcut has three actions: it receives the CSV from the share sheet, runs t
 
 1. Open **Shortcuts** and tap **+** to create a new shortcut (bottom centre on an iPhone, top right on an iPad).
 2. Tap the name at the top (e.g. "New Shortcut"), choose **Rename** and call it **Garmin Importer**. This is the name you will pick in the share sheet.
-3. Make it appear in the share sheet: tap the **ⓘ** (details) button at the bottom, turn on **Show in Share Sheet**, then tap the **✓** (check mark, top right) to save and close. A first action, _Receive **Apps and 18 more** from **Share Sheet**_, appears at the top.
+3. Make it appear in the share sheet: a new shortcut opens with the action search panel expanded; swipe it down to collapse it and reveal the **ⓘ** (details) button at the bottom. Tap **ⓘ**, turn on **Show in Share Sheet**, then tap the **✓** (check mark, top right) to save and close. A first action, _Receive **Apps and 18 more** from **Share Sheet**_, appears at the top.
 4. Tap the blue **Apps and 18 more**, tap **Clear**, select **Files** only, and close the list. In the same action, leave _If there's no input_ at **Continue**: the script simply does nothing when there's no file.
 5. Add the conversion: tap **Search** at the bottom, type **Run Script**, and choose **Run Script** from **Scriptable**. Tap **Script** and choose **Beurer-to-Garmin**. The script receives the shared file as **Shortcut Input**, the output of the first action.
 6. Add the Garmin page: tap **Search**, type **Open URLs**, add it, tap **URL** and enter `https://connect.garmin.com/app/import-data`.
