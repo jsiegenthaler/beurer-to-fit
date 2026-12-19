@@ -192,6 +192,17 @@ const FILE_EXTENSION = 'tcx';
 // The extension actually used: a leading dot, spaces and capitals are ignored.
 const OUTPUT_EXTENSION = String(FILE_EXTENSION).trim().replace(/^\.+/, '').toLowerCase() || 'tcx';
 
+// Setting: base name of the saved files, one per category, e.g. "BeurerWeight.tcx".
+// Short and fixed on purpose: the CSV's own name (a long HealthManager Pro
+// export name) made for an unreadable file name on a phone screen. If the
+// name is already taken in the save folder (a previous, not-yet-imported
+// run), "-2", "-3", ... is added, so a repeat run never silently overwrites
+// a file you haven't imported yet; see uniqueOutputName() below. Pairs well
+// with AUTODELETE (the Shortcuts version) or manually deleting old files:
+// once nothing "BeurerWeight.tcx" is left, naming starts over from plain.
+const OUTPUT_NAME_WEIGHT = 'BeurerWeight';
+const OUTPUT_NAME_BLOOD_PRESSURE = 'BeurerBloodPressure';
+
 // Setting: name of the Scriptable file bookmark (Scriptable settings > File
 // Bookmarks) for the folder the files are saved to, normally Downloads.
 // If it does not exist, or cannot be used, you are asked where to save.
@@ -246,11 +257,13 @@ const PROCESSED_CSV_SUFFIX = '.processed';
 // category (weight, blood pressure), instead of every measurement in the CSV
 // every time. Needs a usable SAVE_FOLDER_BOOKMARK to remember where it left
 // off (in INCREMENTAL_STATE_FILE there); without one it just runs a full
-// conversion, as if this were false. Off by default: a full run is simpler
-// to reason about, and this is most useful for someone importing on a
-// recurring schedule who wants to avoid re-importing the same readings
-// (particularly blood pressure, which Garmin Connect does not de-duplicate).
-const INCREMENTAL = false;
+// conversion, as if this were false, so a first-time user without the
+// bookmark still gets a normal run. On by default: it avoids re-importing the
+// same readings, which matters most for blood pressure (Garmin Connect does
+// not de-duplicate it). The first run with the bookmark converts everything;
+// later runs only add what is new. To convert everything again, delete
+// INCREMENTAL_STATE_FILE from the bookmark folder.
+const INCREMENTAL = true;
 const INCREMENTAL_STATE_FILE = 'beurer-to-fit-state.json';
 
 // ---------------------------------------------------------------------------
@@ -1007,6 +1020,20 @@ function saveFolder() {
   }
 }
 
+/**
+ * "BeurerWeight.tcx", or "BeurerWeight-2.tcx", "-3", ... if that exact name
+ * is already taken in folder, so a repeat conversion never silently
+ * overwrites an earlier file you haven't imported yet.
+ */
+function uniqueOutputName(folder, baseName, extension) {
+  const fm = FileManager.local();
+  let name = `${baseName}.${extension}`;
+  for (let n = 2; fm.fileExists(fm.joinPath(folder, name)); n++) {
+    name = `${baseName}-${n}.${extension}`;
+  }
+  return name;
+}
+
 // ---------------------------------------------------------------------------
 // Incremental mode: remember the newest timestamp written per category, so a
 // later run can skip everything at or before it. Best-effort throughout: any
@@ -1048,22 +1075,22 @@ function updateIncrementalState(state, category, utcMs) {
   if (typeof state[category] !== 'number' || utcMs > state[category]) state[category] = utcMs;
 }
 
-/** Writes the files into the folder (replacing same-named files); returns lines for the message. */
+/** Writes the files into the folder, each under a name unique in it; returns lines for the message. */
 function saveToFolder(folder, outputs) {
   const fm = FileManager.local();
   return outputs.map((out) => {
-    const target = fm.joinPath(folder, out.name);
-    const replaced = fm.fileExists(target);
+    const name = uniqueOutputName(folder, out.baseName, OUTPUT_EXTENSION);
+    out.name = name; // remember what was actually saved, e.g. for the picker fallback
+    const target = fm.joinPath(folder, name);
     fm.write(target, Data.fromBytes(out.bytes));
-    if (!fm.fileExists(target)) throw new Error(`${out.name} was not written`);
-    return `\u2022 ${out.name}${replaced ? ' (replaced an existing file)' : ''}`;
+    if (!fm.fileExists(target)) throw new Error(`${name} was not written`);
+    return `\u2022 ${name}`;
   });
 }
 
 async function main() {
   // 1. What did we get? Say so first, before anything else can go wrong.
   const shared = findSharedInput();
-  let baseName;
   let content;
   let sourceCsvPath = null; // set only when the source is a real file, not shared text
 
@@ -1075,10 +1102,8 @@ async function main() {
       );
     }
     if (shared.text !== undefined) {
-      baseName = 'HealthManager_Pro_Export';
       content = shared.text;
     } else {
-      baseName = fileBaseName(shared.path);
       sourceCsvPath = shared.path;
       // Raw bytes -> one character per byte; the values we need are plain ASCII.
       content = bytesToLatin1(Data.fromFile(shared.path).getBytes());
@@ -1103,7 +1128,6 @@ async function main() {
     const inputPath = await pickInputFile();
     if (inputPath === null) return; // cancelled in the list
     if (!inputPath) throw new Error('No file selected');
-    baseName = fileBaseName(inputPath);
     sourceCsvPath = inputPath;
     content = bytesToLatin1(Data.fromFile(inputPath).getBytes());
   }
@@ -1143,7 +1167,7 @@ async function main() {
     }
     if (rows.length > 0) {
       outputs.push({
-        name: `${baseName}_Weight.${OUTPUT_EXTENSION}`,
+        baseName: OUTPUT_NAME_WEIGHT,
         bytes: buildFit(FILE_TYPE.WEIGHT, MESG.WEIGHT_SCALE, WEIGHT_SCALE_FIELDS, rows),
         category: 'weight',
         maxUtcMs: rows[rows.length - 1].utcMs, // prepare() sorts ascending
@@ -1174,7 +1198,7 @@ async function main() {
     }
     if (rows.length > 0) {
       outputs.push({
-        name: `${baseName}_Blood_Pressure.${OUTPUT_EXTENSION}`,
+        baseName: OUTPUT_NAME_BLOOD_PRESSURE,
         bytes: buildFit(FILE_TYPE.BLOOD_PRESSURE, MESG.BLOOD_PRESSURE, BLOOD_PRESSURE_FIELDS, rows),
         category: 'bloodPressure',
         maxUtcMs: rows[rows.length - 1].utcMs,
@@ -1243,15 +1267,16 @@ async function main() {
   const savedNames = [];
   const savedOutputs = [];
   for (const out of outputs) {
+    const name = `${out.baseName}.${OUTPUT_EXTENSION}`;
     try {
-      const destination = await DocumentPicker.exportData(Data.fromBytes(out.bytes), out.name);
+      const destination = await DocumentPicker.exportData(Data.fromBytes(out.bytes), name);
       // an empty list means nothing was saved; anything else counts as saved
       if (!(Array.isArray(destination) && destination.length === 0)) {
-        savedNames.push(out.name);
+        savedNames.push(name);
         savedOutputs.push(out);
       }
     } catch (err) {
-      console.log(`Not saved: ${out.name} (${err && err.message})`);
+      console.log(`Not saved: ${name} (${err && err.message})`);
     }
   }
   if (savedNames.length === 0) {
