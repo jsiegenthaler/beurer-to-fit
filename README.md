@@ -74,7 +74,12 @@ Blood pressure:
 
 ### 3. Import into Garmin Connect
 
-Open Garmin Connect **on the web** → _Upload or Import Activity_ (the upload cloud icon) → _Import Data_ → select the `.fit` file(s) → click the _Import Data_ button.
+**Getting to the [_Import Data_ page](https://connect.garmin.com/app/import-data):**
+
+- **Scriptable:** the Scriptable versions open Garmin Connect on the web at the _Import Data_ page for you. [Shortcuts + Scriptable](#shortcuts--scriptable-iphone--ipad) opens it on its own; plain [Scriptable](#scriptable-iphone--ipad) opens it with the **Open Garmin Connect** button in its last popup.
+- **Manually** (e.g. after Node.js or Java): open [Garmin Connect](https://connect.garmin.com/) **on the web** → _Upload or Import Activity_ (the upload cloud icon) → _Import Data_, or go straight to [Import Data](https://connect.garmin.com/app/import-data).
+
+However you get to _Import Data_, you still need to select the file(s) and click the _Import Data_ button to run the import.
 
 **On an iPhone or iPad** the file selector greys out `.fit` files, so they cannot be selected. This is an iOS quirk of the web page's file filter, not a problem with the file. Garmin reads a file by its content, not by its name, so a FIT file **renamed to `.tcx` or `.gpx`** can be selected and imports normally (both tested on an iPhone). Both Scriptable versions ([Shortcuts + Scriptable](#shortcuts--scriptable-iphone--ipad), recommended, and [Scriptable](#scriptable-iphone--ipad)) name their files `.tcx` for this reason. To import `.fit` files from the Node.js or Java version on a phone, rename them to `.tcx` or `.gpx` in the Files app first.
 
