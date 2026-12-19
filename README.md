@@ -124,12 +124,12 @@ The Shortcut has three actions: it receives the CSV from the share sheet, runs t
 
 1. Open **Shortcuts** and tap **+** to create a new shortcut (bottom centre on an iPhone, top right on an iPad).
 2. Tap the name at the top (e.g. "New Shortcut"), choose **Rename** and call it **Garmin Importer**. This is the name you will pick in the share sheet.
-3. Make it appear in the share sheet: tap the **ⓘ** (details) button at the bottom, turn on **Show in Share Sheet**, then tap **Done**. A first action, _Receive **Apps and 18 more** from **Share Sheet**_, appears at the top.
+3. Make it appear in the share sheet: tap the **ⓘ** (details) button at the bottom, turn on **Show in Share Sheet**, then tap the **✓** (check mark, top right) to save and close. A first action, _Receive **Apps and 18 more** from **Share Sheet**_, appears at the top.
 4. Tap the blue **Apps and 18 more**, tap **Clear**, select **Files** only, and close the list. In the same action, leave _If there's no input_ at **Continue**: the script simply does nothing when there's no file.
 5. Add the conversion: tap **Search** at the bottom, type **Run Script**, and choose **Run Script** from **Scriptable**. Tap **Script** and choose **Beurer-to-Garmin**. The script receives the shared file as **Shortcut Input**, the output of the first action.
 6. Add the Garmin page: tap **Search**, type **Open URLs**, add it, tap **URL** and enter `https://connect.garmin.com/app/import-data`.
-7. Optional: to see a confirmation (e.g. `Saved: BeurerWeight.tcx`) or an error message, add **Quick Look** between _Run Script_ and _Open URLs_; it shows the result of _Run Script_. This adds one popup, so the flow is no longer fully silent; a good choice while you test, and you can remove it later.
-8. Tap **Done**.
+7. Optional: to see a confirmation (e.g. `Saved: BeurerWeight.tcx`) or an error message, add **Quick Look** between _Run Script_ and _Open URLs_; it shows the **Script Result** of the Scriptable script. This adds one popup, so the flow is no longer fully silent; a good choice while you test, and you can remove it later.
+8. Tap **<** (top left) to close the shortcut editor. The shortcut is saved automatically.
 
 To use it, export the CSV in HealthManager Pro, tap **Share**, and choose **Garmin Importer** in the share sheet (scroll down the list of actions if you don't see it; you can add it to your favourites with _Edit Actions_).
 
