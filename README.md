@@ -49,12 +49,12 @@ node beurer-to-fit.js examples/sample-export.csv
 java -jar beurer-to-fit.jar examples/sample-export.csv
 ```
 
-The Node.js and Java versions write the FIT files next to the CSV (or into the folder you give as a second argument); the Scriptable versions save them to Downloads (plain Scriptable from the share sheet asks where). One file is created per category found in the export. The Node.js and Java versions name them after the CSV, with a `.fit` extension; the two Scriptable versions (see [below](#scriptable-iphone--ipad)) use short, fixed names instead, with a `.tcx` extension so iOS lets you select them in Garmin Connect's file picker — same FIT content either way, just shorter and easier to read on a phone screen. If that exact name is already taken in the save folder (an earlier, not-yet-imported run), `-2`, `-3`, ... is added, so a repeat conversion never silently overwrites a file you haven't imported yet:
+The two Scriptable versions save the FIT files to Downloads (plain Scriptable from the share sheet asks where); the Node.js and Java versions write them next to the CSV (or into the folder you give as a second argument). One file is created per category found in the export. The two Scriptable versions (see [below](#shortcuts--scriptable-iphone--ipad)) use short, fixed names, with a `.tcx` extension so iOS lets you select them in Garmin Connect's file picker; the Node.js and Java versions name them after the CSV, with a `.fit` extension — same FIT content either way, the Scriptable names are just shorter and easier to read on a phone screen. If that exact name is already taken in the save folder (an earlier, not-yet-imported run), `-2`, `-3`, ... is added, so a repeat conversion never silently overwrites a file you haven't imported yet:
 
-| Category in the CSV | Node.js / Java output               | Scriptable output (or `-2`, `-3`, ... if taken) |
-| -------------------- | ------------------------------------ | ------------------------------------------------ |
-| Weight                | `<export name>_Weight.fit`           | `BeurerWeight.tcx`                                |
-| Blood pressure        | `<export name>_Blood_Pressure.fit`   | `BeurerBloodPressure.tcx`                         |
+| Category in the CSV | Scriptable output (or `-2`, `-3`, ... if taken) | Node.js / Java output               |
+| -------------------- | ------------------------------------------------ | ------------------------------------ |
+| Weight                | `BeurerWeight.tcx`                                | `<export name>_Weight.fit`           |
+| Blood pressure        | `BeurerBloodPressure.tcx`                         | `<export name>_Blood_Pressure.fit`   |
 
 A CSV with only one of the two categories works too, and then only that file is created. Example output (shortened) from the Node.js version:
 
