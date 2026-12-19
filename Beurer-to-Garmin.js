@@ -1,5 +1,8 @@
 // Beurer-to-Garmin.js
 //
+// Version:  1.0
+// Created:  2026-12-19
+//
 // For the iOS/iPadOS Scriptable app ONLY (not Node.js, not a browser). Reads
 // a beurer HealthManager Pro CSV export and writes FIT files for Garmin
 // Connect, but named ".tcx": Apple's file picker (used by Garmin Connect's
@@ -33,7 +36,7 @@
 // daily use doesn't fill up the folder.
 //
 // The source CSV is renamed by appending PROCESSED_CSV_SUFFIX after a
-// successful conversion, so it won't be offered next to the .tcx file in a
+// successful conversion (setting RENAME_PROCESSED_CSV), so it won't be offered next to the .tcx file in a
 // file picker. This only does anything meaningful when the script is started
 // MANUALLY on a real file in Scriptable's own file picker. When started via
 // the share sheet / Shortcuts, iOS hands the script a temporary copy of the
@@ -42,9 +45,34 @@
 // never clutters the device. Either way, the only file this leaves behind in
 // Downloads is the generated .tcx file; the source CSV never ends up there.
 
-const TIME_ZONE = null;                    // null = this device's time zone
-const SAVE_FOLDER_BOOKMARK = 'Downloads';  // Scriptable file bookmark
-const OUTPUT_EXTENSION = 'tcx';
+// Setting: time zone of the measurement times, as an IANA name such as
+// 'Europe/London' or 'America/Chicago'. null = this device's time zone.
+const TIME_ZONE = null;
+
+// Setting: name of the Scriptable file bookmark (Scriptable settings > File
+// Bookmarks) for the folder the files are saved to, normally Downloads.
+// Required: without it this script stops with an error (it cannot ask where
+// to save, because it runs inside a Shortcut).
+const SAVE_FOLDER_BOOKMARK = 'Downloads';
+
+// Setting: extension of the saved files (without the dot). The files are FIT
+// files in any case. 'tcx' (default) or 'gpx' let iOS select them in a web
+// page's file picker (see the top of this file); use 'fit' for real .fit
+// names. 'tcx' is the default because .gpx is commonly claimed by other GPS
+// apps on iOS, which .tcx normally isn't.
+const FILE_EXTENSION = 'tcx';
+// The extension actually used: a leading dot, spaces and capitals are ignored.
+const OUTPUT_EXTENSION = String(FILE_EXTENSION).trim().replace(/^\.+/, '').toLowerCase() || 'tcx';
+
+// Setting: after a successful conversion, rename the source CSV by appending
+// PROCESSED_CSV_SUFFIX (so it no longer ends in ".csv"). Garmin Connect's
+// Import Data page also accepts plain .csv weight files, so without this a
+// Downloads folder holding both the Beurer export and the generated .tcx
+// lets you pick the wrong one there. A file already renamed, or a file whose
+// source was shared text rather than a real file, is left alone. Renaming is
+// best-effort: any failure (e.g. no write access to a shared file) is logged
+// and does not stop the run.
+const RENAME_PROCESSED_CSV = true;
 const PROCESSED_CSV_SUFFIX = '.processed';
 
 // Setting: base name of the saved files, one per category, e.g. "BeurerWeight.tcx".
@@ -53,7 +81,7 @@ const PROCESSED_CSV_SUFFIX = '.processed';
 // name is already taken in Downloads (a previous, not-yet-imported run),
 // "-2", "-3", ... is added, so a repeat run never silently overwrites a file
 // you haven't imported yet; see uniqueOutputName() below. Pairs well with
-// AUTODELETE above: once nothing "BeurerWeight.tcx" is left, naming starts
+// AUTODELETE below: once nothing "BeurerWeight.tcx" is left, naming starts
 // over from plain.
 const OUTPUT_NAME_WEIGHT = 'BeurerWeight';
 const OUTPUT_NAME_BLOOD_PRESSURE = 'BeurerBloodPressure';
@@ -70,8 +98,8 @@ const OUTPUT_NAME_BLOOD_PRESSURE = 'BeurerBloodPressure';
 const INCREMENTAL = true;
 const INCREMENTAL_STATE_FILE = 'beurer-to-garmin-state.json';
 
-// Delete this script's own old output files (named "..._Weight.tcx" /
-// "..._Blood_Pressure.tcx") from SAVE_FOLDER_BOOKMARK before writing new
+// Setting: delete this script's own old output files (e.g. "BeurerWeight.tcx",
+// "BeurerBloodPressure-2.tcx") from SAVE_FOLDER_BOOKMARK before writing new
 // ones, once they are older than AUTODELETE_AGE_HOURS. Off by default: some
 // people want a full local history of what was imported. Never touches the
 // source CSV (or its renamed .processed copy) or any other file.
@@ -729,7 +757,7 @@ async function run() {
 
   // Renames a real, persistent CSV; on a share-sheet/Shortcuts run this is a
   // temporary copy iOS discards on its own, so this has no visible effect.
-  if (csvPath && PROCESSED_CSV_SUFFIX && !csvPath.toLowerCase().endsWith(PROCESSED_CSV_SUFFIX.toLowerCase())) {
+  if (RENAME_PROCESSED_CSV && csvPath && PROCESSED_CSV_SUFFIX && !csvPath.toLowerCase().endsWith(PROCESSED_CSV_SUFFIX.toLowerCase())) {
     try {
       fm.move(csvPath, csvPath + PROCESSED_CSV_SUFFIX);
     } catch (err) {
