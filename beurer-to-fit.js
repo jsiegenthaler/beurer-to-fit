@@ -5,7 +5,7 @@
  * beurer-to-fit.js
  *
  * Version:  1.0
- * Created:  2026-09-27
+ * Created:  2026-12-19
  *
  * Converts a "beurer HealthManager Pro" export (CSV) with measurements from
  * Beurer devices (body composition scale, blood pressure monitor) into FIT
@@ -32,8 +32,9 @@
  *   node beurer-to-fit.js <export.csv> [output-folder] [--tz <zone>]
  *
  * How to export in the app:
- *   HealthManager Pro > Export > choose period > categories "Weight" and/or
- *   "Blood pressure" > CSV
+ *   HealthManager Pro > Menu (top left) > Export data (in the Services
+ *   section) > choose period > categories "Weight" and/or "Blood pressure" >
+ *   Format CSV > Share
  *
  * ---------------------------------------------------------------------------
  * Input: the Beurer export exactly as the app writes it (not edited), e.g.
@@ -600,8 +601,8 @@ Examples:
   node beurer-to-fit.js HealthManager_Pro_Export.csv
   node beurer-to-fit.js HealthManager_Pro_Export.csv C:\\Temp\\fit
 
-Export in the app: Export > choose period > categories "Weight" and/or
-"Blood pressure" > CSV.
+Export in the app: Menu > Export data > choose period > categories "Weight"
+and/or "Blood pressure" > Format CSV > Share.
 Details: see the comment at the top of beurer-to-fit.js.`;
 
 function parseArgs(argv) {
