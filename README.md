@@ -1,15 +1,15 @@
 # beurer-to-fit
 
-Convert a **beurer HealthManager Pro** CSV export (weight / body composition and blood pressure) into **FIT files** that you can import into **Garmin Connect** with the exact date **and time** of every measurement.
+Convert a **Beurer HealthManager Pro** CSV export (weight / body composition and blood pressure) into **FIT files** that you can import into **Garmin Connect** with the exact date **and time** of every measurement.
 
-FIT is Garmin's own openly published file format, not exclusive to Garmin Connect.
+FIT (Flexible and Interoperable Data Transfer) is Garmin's own openly published file format for fitness and health data, not exclusive to Garmin Connect.
 
-Four versions are provided to convert the CSV file to FIT files: two run directly on an iPhone / iPad (**Shortcuts + Scriptable** and **Scriptable**), and two on a computer (**Node.js** and **Java**). The two Scriptable versions are built specifically around Garmin Connect's iOS quirks (the `.tcx` naming workaround, the Import Data page, the SSO login) and are less likely to suit a different destination as-is. The Node.js and Java versions just write plain `.fit` files, so they're useful for feeding other software that reads FIT too (see [Other apps that can use FIT files](#other-apps-that-can-use-fit-files) further down).
+Four versions are provided to convert the CSV file to FIT files: two run directly on an iPhone / iPad (**Shortcuts + Scriptable** and **Scriptable**, using the free [Scriptable](https://scriptable.app) app, which runs JavaScript scripts on iOS), and two on a computer (**Node.js** and **Java**). The two Scriptable versions are built specifically around Garmin Connect's iOS quirks (the `.tcx` naming workaround, the Import Data page, Garmin's sign-in page) and are less likely to suit a different destination as-is. The Node.js and Java versions just write plain `.fit` files, so they're useful for feeding other software that reads FIT too (see [Other apps that can use FIT files](#other-apps-that-can-use-fit-files) further down).
 
 - **Weight file**: weight, BMI, body fat, body water, muscle, bone mass, metabolic age
 - **Blood pressure file**: systolic, diastolic, mean arterial pressure, pulse, irregular heartbeat
-- No dependencies, no installation, nothing is uploaded anywhere: the conversion runs entirely on your own device.
-- Four equivalent versions: **Shortcuts + Scriptable** (iPhone / iPad, fully automatic and silent; **recommended**), **Scriptable** (iPhone / iPad, run by hand or from the share sheet), **Node.js** (computer), and **Java** (computer, Java 8 or newer).
+- No extra libraries or packages: all you need is the Scriptable app (iPhone / iPad), Node.js or Java (computer).
+- Nothing is uploaded anywhere: the conversion runs entirely on your own device.
 
 > **Not affiliated.** This is an independent hobby project. It is not affiliated with, endorsed by or supported by Beurer GmbH or Garmin Ltd. "Beurer", "HealthManager Pro", "Garmin" and "Garmin Connect" are trademarks of their respective owners and are used here only to describe what the tool works with.
 >
@@ -23,13 +23,13 @@ Garmin Connect's built-in CSV import for weight has no time-of-day column, so ev
 
 ### 1. Export from the Beurer app
 
-In **HealthManager Pro**: **Menu** (top left) > **Export data** (in the **Services** section). Alternatively, open any measurement category e.g. **Weight**, scroll down and select **Show all measurements** > **Menu** (top right) > **Export**; both open the same Export screen.
+In **HealthManager Pro**: **Menu** (top left) > **Export data** (in the **Services** section). Alternatively, open any measurement category, e.g. **Weight**, scroll down and select **Show all measurements** > **Menu** (top right) > **Export**; both open the same Export screen.
 
-On the Export screen, choose the period using **Start date** and **End date** → choose the categories **Blood pressure** and/or **Weight** → select the format **CSV** and tap **Share**.
+On the Export screen, choose the period using **Start date** and **End date** → choose the categories **Blood pressure** and/or **Weight** → select the format **CSV** and tap **Share**. This opens the iOS **share sheet**: the panel that lists the apps and actions you can send a file to.
 
 With [incremental mode](#scriptable-iphone--ipad) (on by default in the Scriptable versions), you can leave the dates as they are: readings that were already converted are skipped. Then the only setting to change on each export is **Format**, from the default **PDF** to **CSV**.
 
-Use the file exactly as the app writes it; do not edit it. Save the file, or open it using a suitable app in the Apple Share sheet (see below).
+Use the file exactly as the app writes it; do not edit it. Save the file, or open it with one of the versions below from the share sheet (see [Convert](#2-convert)).
 
 ### 2. Convert
 
@@ -37,9 +37,9 @@ Pick one of the four versions, listed in order of preference, and provide it wit
 
 **1. Shortcuts + Scriptable** (directly on your iPhone / iPad, **recommended**: fully automatic and silent, no tap needed once set up): see [Shortcuts + Scriptable](#shortcuts--scriptable-iphone--ipad) below.
 
-**2. Scriptable** (on your iPhone / iPad, without shortcut, run by hand or from the share sheet; simpler to set up, but from the share sheet it asks where to save and needs a tap to open Garmin Connect): see [Scriptable](#scriptable-iphone--ipad) below.
+**2. Scriptable** (on your iPhone / iPad, without a Shortcut, run by hand or from the share sheet; simpler to set up, but from the share sheet it asks where to save and needs a tap to open Garmin Connect): see [Scriptable](#scriptable-iphone--ipad) below.
 
-**3. Node.js** (on a computer running Node.js 16 or newer; developed and tested with Node.js 22)
+**3. Node.js** (on a computer running Node.js 16 or newer; developed and tested with Node.js 22; download [`beurer-to-fit.js`](https://github.com/jsiegenthaler/beurer-to-fit/blob/master/beurer-to-fit.js))
 
 ```
 node beurer-to-fit.js examples/sample-export.csv
@@ -50,6 +50,8 @@ node beurer-to-fit.js examples/sample-export.csv
 ```
 java -jar beurer-to-fit.jar examples/sample-export.csv
 ```
+
+These commands use the sample file included in this repository. To convert your own export, replace `examples/sample-export.csv` with the path to your file, e.g. `node beurer-to-fit.js "C:\Users\me\Downloads\HealthManager Pro Export.csv"` (use quotes if the path contains spaces).
 
 The two Scriptable versions save the FIT files to Downloads (plain Scriptable from the share sheet asks where); the Node.js and Java versions write them next to the CSV (or into the folder you give as a second argument). One file is created per category found in the export. The two Scriptable versions (see [below](#shortcuts--scriptable-iphone--ipad)) use short, fixed names, with a `.tcx` extension so iOS lets you select them in Garmin Connect's file picker; the Node.js and Java versions name them after the CSV, with a `.fit` extension — same FIT content either way, the Scriptable names are just shorter and easier to read on a phone screen. If that exact name is already taken in the save folder (an earlier, not-yet-imported run), `-2`, `-3`, ... is added, so a repeat conversion never silently overwrites a file you haven't imported yet:
 
@@ -76,7 +78,7 @@ Blood pressure:
 
 ### 3. Import into Garmin Connect
 
-The FIT file is imported to [Garmin Connect](https://connect.garmin.com/) on the web.
+The FIT file is imported into [Garmin Connect](https://connect.garmin.com/) **on the web**, in a browser such as Safari or Chrome. **The Garmin Connect mobile app cannot import files**, so on an iPhone or iPad use Safari, not the app.
 
 **Getting to the [_Import Data_](https://connect.garmin.com/app/import-data) page:**
 
@@ -99,35 +101,47 @@ Garmin Connect will process the file and show _Import Complete_ once successful.
 
   **However, when two records share the same timestamp and one has fewer fields than the other** (e.g. one imported via WeightSyncr with only weight, BMI and body fat, and one imported via this tool with the full set), **the missing fields affect the graphs in Garmin Connect.** Confirmed by testing: Skeletal Muscle Mass, Bone Mass and Body Water % were no longer shown in the graphs for that weigh-in, because the WeightSyncr record could not supply them. In this situation, delete the record with fewer fields in Garmin Connect: show the **Weight** graph at the **1d** (one day) scale, then open the menu (vertical ellipsis) → _Delete a Weigh-In_. Deleting is only possible while the weight graph is shown at the 1 day scale.
 
-- **Blood pressure: re-importing the same measurement is not corrupting, but it is not de-duplicated either — be careful.** Confirmed by testing: importing the exact same reading three times creates three identical entries, all at the same timestamp, not one. Unlike weight, re-running a blood pressure import over a period you've already imported **will** leave real duplicates behind, so for blood pressure it's worth exporting only the period since your last import, or deleting the overlapping entries afterwards. The two Scriptable versions offer an **incremental mode** (see [below](#scriptable-iphone--ipad)) built for exactly this; it works best on an iOS device once you've already done one full sync by hand, so there's a starting point for it to track forward from.
+- **Blood pressure: re-importing the same measurement is not corrupting, but it is not de-duplicated either — be careful.** Confirmed by testing: importing the exact same reading three times creates three identical entries, all at the same timestamp, not one. Unlike weight, re-running a blood pressure import over a period you've already imported **will** leave real duplicates behind, so for blood pressure it's worth exporting only the period since your last import, or deleting the overlapping entries afterwards. The two Scriptable versions offer an **incremental mode** (see [below](#scriptable-iphone--ipad)) built for exactly this. It is on by default: the first run converts everything, and later runs only add readings that are new since the last run.
 
 ## Shortcuts + Scriptable (iPhone / iPad)
 
 **This is the recommended way on iPhone / iPad**, built for full, silent automation: a small Apple Shortcut receives the CSV from Beurer's share sheet, hands it to a Scriptable script (`Beurer-to-Garmin.js`) to do the conversion, and then opens Garmin Connect's _Import Data_ page in Safari with the generated FIT file — renamed `.tcx`, so iOS lets you select it — ready and waiting in Downloads. In practice: export from HealthManager Pro, share it, and the next thing you see is Garmin Connect's import page with the file to pick.
 
-This Shortcuts based approach is needed because **a Scriptable script run directly from the share sheet cannot reliably open another app** (Safari, to reach Garmin Connect) on its own — the [Scriptable section](#scriptable-iphone--ipad) below works around that with a button needing one tap. **An Apple Shortcut can** open another app by itself, so wrapping the conversion in a one-step Shortcut removes even that tap. The script never shows a popup: Siri/Shortcuts cannot display Scriptable's alerts, so any problem is returned as plain text instead, via the Shortcut's own output, not a popup on screen. Run with no file at all (started from the Home Screen or Siri with nothing to process) it does nothing and sets no output, on purpose, so the Shortcut never needs an _If has input_ check around this step; a real problem, such as a file that isn't a usable Beurer export, still comes back as visible `Error: ...` text.
-
-*A full walkthrough of building the Shortcut itself, with screenshots, is planned for this section.*
+This Shortcuts-based approach is needed because **a Scriptable script run directly from the share sheet cannot reliably open another app** (Safari, to reach Garmin Connect) on its own — the [Scriptable section](#scriptable-iphone--ipad) below works around that with a button needing one tap. **An Apple Shortcut can** open another app by itself, so wrapping the conversion in a one-step Shortcut removes even that tap. The script never shows a popup: Siri/Shortcuts cannot display Scriptable's alerts, so any problem is returned as plain text instead, via the Shortcut's own output, not a popup on screen. When run with no file at all (started from the Home Screen or Siri with nothing to process), it does nothing and sets no output, on purpose, so the Shortcut never needs an _If has input_ check around this step; a real problem, such as a file that isn't a usable Beurer export, still comes back as visible `Error: ...` text.
 
 Setup:
 
-1. Install the free [Scriptable](https://scriptable.app) app. Copy the `Beurer-to-Garmin.js` file to your iOS device's Scriptable folder, or tap **+** to create a new script, paste the contents of `Beurer-to-Garmin.js` and name the script (e.g. "Beurer-to-Garmin").
+1. Install the free [Scriptable](https://apps.apple.com/app/scriptable/id1405459188) app from the App Store.
+2. On your iPhone / iPad, open the plain-text script **[Beurer-to-Garmin.js](https://raw.githubusercontent.com/jsiegenthaler/beurer-to-fit/master/Beurer-to-Garmin.js)** in Safari. Touch and hold the text, tap **Select All**, then **Copy**. In Scriptable, tap **+** to create a new script, paste, and name the script **Beurer-to-Garmin** (tap the title at the top to rename it). Alternatively, save the file into the Scriptable folder in iCloud Drive with the Files app.
    Tip: a `.js` file is a plain text file. You can change the file extension to `.txt` and send it to your phone as an email attachment, then copy and paste its content into Scriptable. If you have an iPad linked to the same Apple account, setting up on the iPad is easier due to the larger screen size.
-2. In Scriptable's settings open _File Bookmarks_, add a bookmark named **Downloads** and choose your Downloads folder. This script requires it — unlike the other Scriptable version, it does not fall back to asking where to save.
-3. In the **Shortcuts** app, create a new shortcut, e.g. named "Garmin Importer":
-   - **Receive** (Files, or "Any") **from Share Sheet**
-   - **Run Script** (Scriptable) → your script name → **with Shortcut Input** → the received file
-   - **Open URLs** → `https://connect.garmin.com/app/import-data`
-   - optionally, **Show Result** with the Run Script step's output, as a confirmation
-4. Export the CSV in HealthManager Pro, choose your Shortcut in the share sheet. It saves the FIT file(s) — named `.tcx`, for the same iOS file-picker reason as the Scriptable version — to Downloads, and opens Garmin Connect's _Import Data_ page in Safari, where you select the file(s) (see [Import into Garmin Connect](#3-import-into-garmin-connect)).
+3. In Scriptable's settings (gear icon) open _File Bookmarks_, add a bookmark named **Downloads** and choose your Downloads folder. A **file bookmark** is Scriptable's saved permission to read and write a folder, so scripts can save there without asking each time. This script requires it — unlike the other Scriptable version, it does not fall back to asking where to save.
+4. Make the Apple Shortcut, as described in [Make the Apple Shortcut](#make-the-apple-shortcut) below.
+5. Export the CSV in HealthManager Pro and choose your Shortcut in the share sheet. It saves the FIT file(s) — named `.tcx`, for the same iOS file-picker reason as the Scriptable version — to Downloads, and opens Garmin Connect's _Import Data_ page in Safari, where you select the file(s) (see [Import into Garmin Connect](#3-import-into-garmin-connect)).
+
+### Make the Apple Shortcut
+
+The Shortcut has three actions: it receives the CSV from the share sheet, runs the Scriptable script on it, and opens Garmin Connect's _Import Data_ page. You build it once in Apple's **Shortcuts** app (preinstalled on iPhone / iPad; if you deleted it, get it again from the [App Store](https://apps.apple.com/app/shortcuts/id915249334)). Do steps 1 to 3 of the setup above first, so that Scriptable and the script already exist.
+
+1. Open **Shortcuts** and tap **+** (top right) to create a new shortcut.
+2. Tap the name at the top (e.g. "New Shortcut"), choose **Rename** and call it **Garmin Importer**. This is the name you will pick in the share sheet.
+3. Make it appear in the share sheet: tap the **ⓘ** (details) button at the bottom, turn on **Show in Share Sheet**, then tap **Done**. A first action, _Receive **Images and 18 more** from **Share Sheet**_, appears at the top.
+4. Tap the blue **Images and 18 more**, tap **Clear**, select **Files** only, and close the list. If there's an option _If there's no input_, leave it at **Continue**: the script simply does nothing when there's no file.
+5. Add the conversion: tap **Search Actions** at the bottom, type **Run Script**, and choose **Run Script** from **Scriptable**. Tap **Script** and choose **Beurer-to-Garmin**. Tap the small arrow (**›**) in the action to show its options, tap **Parameter** and choose **Shortcut Input**. Leave **Run In App** off.
+6. Add the Garmin page: search for **Open URLs**, add it, tap **URL** and enter `https://connect.garmin.com/app/import-data`.
+7. Optional: to see a confirmation (e.g. `Saved: BeurerWeight.tcx`) or an error message, add **Show Result** between _Run Script_ and _Open URLs_ and set it to the **Script Result** of _Run Script_. This adds one popup, so the flow is no longer fully silent; a good choice while you test, and you can remove it later.
+8. Tap **Done**.
+
+To use it, export the CSV in HealthManager Pro, tap **Share**, and choose **Garmin Importer** in the share sheet (scroll down the list of actions if you don't see it; you can add it to your favourites with _Edit Actions_).
 
 **Nothing is left cluttering your device from this.** The CSV that iOS hands to the script when it runs this way is a temporary copy — not the original file in Beurer's app, and not something that ends up in Downloads — and iOS cleans it up on its own shortly afterwards. The only file this run adds to Downloads is the generated `.tcx`. The `PROCESSED_CSV_SUFFIX` rename described below only does anything visible when the script is started **manually** on a real file, e.g. one already sitting in Downloads (see the [Scriptable section](#scriptable-iphone--ipad) below); from the share sheet there's nothing persistent to rename.
 
 **Incremental mode (`INCREMENTAL`):** the same feature as in the [Scriptable section](#scriptable-iphone--ipad) below, and configured the same way — see **Incremental mode** there for the full explanation, including why it particularly matters for blood pressure and its "simple watermark, not a full sync" limitation. It is on by default here too, so both scripts behave the same. Here it always has a folder to work with, since this script requires the Downloads bookmark to run at all. To convert everything again, delete `beurer-to-garmin-state.json` from the Downloads folder.
 
-Garmin Connect may occasionally ask for an SSO login in Safari at that point; that's normal and outside this tool's control.
+When Safari opens the _Import Data_ page, Garmin Connect may occasionally ask you to sign in again (Garmin's single sign-on, or SSO, page); that's normal and outside this tool's control.
 
 The script also runs standalone inside Scriptable (useful for testing), but without a Shortcut around it there is no share sheet entry point and nothing opens Garmin Connect afterwards.
+
+**You don't need to change any settings: the defaults work.** Change one only if you have a reason to, by editing its line near the top of the script in Scriptable.
 
 Settings at the top of the script:
 
@@ -135,8 +149,9 @@ Settings at the top of the script:
 | ---------------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | `TIME_ZONE`                  | `null`                          | Time zone of the measurement times, e.g. `'Europe/London'`; `null` is the device's time zone                        |
 | `SAVE_FOLDER_BOOKMARK`       | `'Downloads'`                   | Name of the required Scriptable file bookmark for the save folder                                                   |
-| `OUTPUT_EXTENSION`           | `'tcx'`                         | Extension of the saved files (still FIT files inside); chosen so iOS lets you select them in Garmin Connect web     |
-| `PROCESSED_CSV_SUFFIX`       | `'.processed'`                  | Appended to the source CSV's name after a successful conversion, e.g. `export.csv` -> `export.csv.processed`        |
+| `FILE_EXTENSION`             | `'tcx'`                         | Extension of the saved files: `'tcx'` or `'gpx'` (both selectable on iOS), or `'fit'` for real `.fit` names         |
+| `RENAME_PROCESSED_CSV`       | `true`                          | After a successful conversion, rename the source CSV (append `PROCESSED_CSV_SUFFIX`); `false` keeps the name        |
+| `PROCESSED_CSV_SUFFIX`       | `'.processed'`                  | Text appended to a converted CSV's name, e.g. `export.csv` -> `export.csv.processed`                                |
 | `AUTODELETE`                 | `false`                         | Delete this script's own old `.tcx` files from the Downloads bookmark before writing new ones; off by default       |
 | `AUTODELETE_AGE_HOURS`       | `24 * 7` (7 days)               | How old (in hours) one of this script's own `.tcx` files must be before `AUTODELETE` removes it                     |
 | `INCREMENTAL`                | `true`                          | Only convert measurements newer than the last successful run, per category, instead of every measurement every time |
@@ -144,7 +159,7 @@ Settings at the top of the script:
 | `OUTPUT_NAME_WEIGHT`         | `'BeurerWeight'`                | Base name of the saved weight file, e.g. `BeurerWeight.tcx`                                                         |
 | `OUTPUT_NAME_BLOOD_PRESSURE` | `'BeurerBloodPressure'`         | Base name of the saved blood pressure file                                                                          |
 
-**AUTODELETE** only ever removes files this script itself created — those matching `OUTPUT_NAME_WEIGHT` or `OUTPUT_NAME_BLOOD_PRESSURE` (optionally followed by `-2`, `-3`, ...) with the `OUTPUT_EXTENSION` extension, e.g. `BeurerWeight.tcx` or `BeurerWeight-2.tcx` — in the Downloads bookmark folder. It never touches the source CSV, its renamed `.processed` copy, the incremental state file, or any other file, and it runs before saving, so a new run's own output is never at risk even with a very short age. Turn it on if you run this daily or weekly and don't want old `.tcx` files to pile up in Downloads; leave it off (the default) to keep a full local history of every file this tool has produced.
+**AUTODELETE** only ever removes files this script itself created — those matching `OUTPUT_NAME_WEIGHT` or `OUTPUT_NAME_BLOOD_PRESSURE` (optionally followed by `-2`, `-3`, ...) with the `FILE_EXTENSION` extension, e.g. `BeurerWeight.tcx` or `BeurerWeight-2.tcx` — in the Downloads bookmark folder. It never touches the source CSV, its renamed `.processed` copy, the incremental state file, or any other file, and it runs before saving, so a new run's own output is never at risk even with a very short age. Turn it on if you run this daily or weekly and don't want old `.tcx` files to pile up in Downloads; leave it off (the default) to keep a full local history of every file this tool has produced.
 
 ## Scriptable (iPhone / iPad)
 
@@ -152,14 +167,16 @@ Settings at the top of the script:
 
 > **Tip: for a fully silent flow, use [Shortcuts + Scriptable](#shortcuts--scriptable-iphone--ipad) instead.** Run from the share sheet, this version asks where to save each file and needs one tap to open Garmin Connect. The Shortcuts + Scriptable version saves straight to Downloads and opens Garmin Connect's _Import Data_ page on its own, with no popups. This version is still useful if you prefer to start the conversion by hand in Scriptable.
 
-1. Install Scriptable and tap **+**. Paste the contents of `beurer-to-fit.scriptable.js` and name the script.
+1. Install the free [Scriptable](https://apps.apple.com/app/scriptable/id1405459188) app from the App Store. On your iPhone / iPad, open the plain-text script **[beurer-to-fit.scriptable.js](https://raw.githubusercontent.com/jsiegenthaler/beurer-to-fit/master/beurer-to-fit.scriptable.js)** in Safari. Touch and hold the text, tap **Select All**, then **Copy**. In Scriptable, tap **+**, paste, and name the script (tap the title at the top to rename it), e.g. **Beurer to FIT**.
    Tip: a `.js` file is a plain text file. You can change the file extension to `.txt` and send it to your phone as an email attachment, then copy and paste its content into Scriptable. If you have an iPad linked to the same Apple account, setting up on the iPad is easier due to the larger screen size.
 2. To run it from the share sheet: in the script's settings select **File URLs** under _Share Sheet_ > _Share Sheet Inputs_. Leave **Always Run in App** **off**: in testing, with it on, sharing a file to the script showed nothing at all, while with it off the script ran normally.
-3. Optional: in Scriptable's settings open _File Bookmarks_, add a bookmark named **Downloads** and choose your Downloads folder. The script then saves the files there without asking, and when you start it by hand it lists the newest CSV files of that folder to choose from. A bookmark made in Scriptable's settings only works when the script runs inside the Scriptable app, so **from the share sheet the script asks where to save each file** (the Files picker usually opens where you saved last). This cannot currently be avoided: the Shortcuts app's _Create File Bookmark_ action only bookmarks a single file, not a folder (confirmed by testing), so it cannot stand in for a Downloads bookmark there. To avoid the save dialogs, use [Shortcuts + Scriptable](#shortcuts--scriptable-iphone--ipad): run through a Shortcut, the script can use the Downloads bookmark and saves without asking.
+3. Optional: in Scriptable's settings (gear icon) open _File Bookmarks_, add a bookmark named **Downloads** and choose your Downloads folder. The script then saves the files there without asking, and when you start it by hand it lists the newest CSV files of that folder to choose from. A bookmark made in Scriptable's settings only works when the script runs inside the Scriptable app, so **from the share sheet the script asks where to save each file** (the Files picker usually opens where you saved last). This cannot currently be avoided: the Shortcuts app's _Create File Bookmark_ action only bookmarks a single file, not a folder (confirmed by testing), so it cannot stand in for a Downloads bookmark there. To avoid the save dialogs, use [Shortcuts + Scriptable](#shortcuts--scriptable-iphone--ipad): run through a Shortcut, the script can use the Downloads bookmark and saves without asking.
 4. Export the CSV in HealthManager Pro and choose Scriptable in the share sheet. Or run the script in Scriptable: with the Downloads bookmark it lists the newest `HealthManager…csv` files, newest first and with all other files hidden; without it, the Files picker opens (only CSV files can be selected, other files are greyed out, which iOS does not let an app change).
 5. The script shows how many measurements it found and then saves the files (or asks where to save them). Its last popup has an **Open Garmin Connect** button that opens the _Import Data_ page in Safari (with [Shortcuts + Scriptable](#shortcuts--scriptable-iphone--ipad) this page opens on its own, with no tap), where you select the files (see [Import into Garmin Connect](#3-import-into-garmin-connect)). Alternatively, transfer the files to a PC (e.g. by email) and import them there.
 
 **The saved files are named `.tcx`, but they are FIT files.** iOS greys out `.fit` files in a web page's file selector, and Garmin identifies a file by its content, so the `.tcx` name only makes the file selectable. `.gpx` works the same way (set `FILE_EXTENSION` to `'gpx'`; see the table below), but `.tcx` is the default: `.gpx` is commonly claimed by other GPS apps on an iOS device (hiking, mapping, tracking apps), so a `.gpx` file is more likely to be offered to the wrong app or confuse the user about what it is, while `.tcx` normally has no such association. Other programs may still take such a file for GPX or TCX, so do not open it in a GPS viewer. If you transfer the files to a PC, a FIT file with a different extension is read correctly there too, and you can also rename them back to `.fit`.
+
+**You don't need to change any settings: the defaults work.** Change one only if you have a reason to, by editing its line near the top of the script in Scriptable.
 
 Settings at the top of the script:
 
@@ -167,7 +184,7 @@ Settings at the top of the script:
 | ---------------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `TIME_ZONE`                  | `null`                                         | Time zone of the measurement times, e.g. `'Europe/London'`; `null` is the device's time zone                                                                                         |
 | `FILE_EXTENSION`             | `'tcx'`                                        | Extension of the saved files: `'tcx'` or `'gpx'` (both selectable on iOS), or `'fit'` for real `.fit` names                                                                          |
-| `SAVE_FOLDER_BOOKMARK`       | `'Downloads'`                                  | Name of the Scriptable file bookmark for the save folder (used only when you start the script by hand in the app)                                                                    |
+| `SAVE_FOLDER_BOOKMARK`       | `'Downloads'`                                  | Name of the Scriptable file bookmark for the save folder (only usable when the script runs inside the Scriptable app)                                                                    |
 | `SHOW_DIAGNOSTICS`           | `true`                                         | Show progress popups (_file received_, _converted_) when a file arrives from the share sheet or Shortcuts; set to `false` once everything works                                      |
 | `PICK_CSV_ONLY`              | `true`                                         | When you start the script by hand, the Files picker shows only CSV files (it can filter by file type, not by file name); `false` shows all files                                     |
 | `OPEN_GARMIN_IMPORT`         | `'safari'`                                     | The last popup gets an _Open Garmin Connect_ button: `'safari'` opens the Safari app, `'inapp'` a browser view inside Scriptable, `'off'` no button                                  |
@@ -183,7 +200,7 @@ Settings at the top of the script:
 | `OUTPUT_NAME_WEIGHT`         | `'BeurerWeight'`                               | Base name of the saved weight file, e.g. `BeurerWeight.tcx`                                                                                                                          |
 | `OUTPUT_NAME_BLOOD_PRESSURE` | `'BeurerBloodPressure'`                        | Base name of the saved blood pressure file                                                                                                                                           |
 
-**Silent flow:** set `SHOW_DIAGNOSTICS` to `false` and `AUTO_OPEN_GARMIN` to `true`. Run **by hand** in Scriptable with the Downloads bookmark, this saves the files and opens Garmin Connect's _Import Data_ page with no popup at all. **From the share sheet it is not fully silent**: in testing, opening Safari without a preceding tap worked when the script ran in the app but not from the share sheet, so `AUTO_OPEN_GARMIN` has no effect there and the final popup with its **Open Garmin Connect** button is shown instead, needing one tap; the save dialogs also still appear there (see step 3). After opening the page the script waits 1.5 seconds before it ends, because ending immediately can cancel the request. **For a fully silent flow from the share sheet, use [Shortcuts + Scriptable](#shortcuts--scriptable-iphone--ipad)**: there an Apple Shortcut opens Garmin Connect, so there are no save dialogs and no tap.
+**Silent flow:** set `SHOW_DIAGNOSTICS` to `false` and `AUTO_OPEN_GARMIN` to `true`. When run **by hand** in Scriptable with the Downloads bookmark, the script saves the files and opens Garmin Connect's _Import Data_ page with no popup at all. **From the share sheet it is not fully silent**: in testing, opening Safari without a preceding tap worked when the script ran in the app but not from the share sheet, so `AUTO_OPEN_GARMIN` has no effect there and the final popup with its **Open Garmin Connect** button is shown instead, needing one tap; the save dialogs also still appear there (see step 3). After opening the page the script waits 1.5 seconds before it ends, because ending immediately can cancel the request. **For a fully silent flow from the share sheet, use [Shortcuts + Scriptable](#shortcuts--scriptable-iphone--ipad)**: there an Apple Shortcut opens Garmin Connect, so there are no save dialogs and no tap.
 
 **Why the source CSV gets renamed:** Garmin Connect's _Import Data_ page also accepts plain `.csv` weight files (its own native, timeless import). Left as `.csv`, the original Beurer export sits next to the generated `.tcx` file and both are selectable there, risking the wrong pick — the raw export has no time-of-day and lacks the body-composition fields. Renaming it to e.g. `....csv.processed` removes it from that picker, and, as a side effect, from this script's own list of files to convert (step 4), so the same export can't be picked twice by mistake. Set `RENAME_PROCESSED_CSV` to `false` to keep the original name. This only visibly affects a real file, e.g. one picked from the Downloads bookmark; from the share sheet, iOS hands the script a temporary copy that it cleans up on its own regardless, so there's nothing left to notice either way.
 
@@ -195,7 +212,7 @@ It is **on by default**, so the default settings never create duplicate blood pr
 
 **If nothing seems to happen when you share the CSV:** first check that **Always Run in App** is off for the script. With `SHOW_DIAGNOSTICS` on, a file that arrives from the share sheet shows up to three popups: _file received_, then _converted_ (what was found, and whether the script runs in the app or in the share sheet extension), then the result. The last popup you see shows how far the script got: none at all means it was not started; only _file received_ means it stopped while reading or converting; _converted_ without a result means it stopped while saving. If a popup says _no CSV received_, it lists what arrived (file URLs, URLs, texts, images): select the matching inputs under _Share Sheet_ > _Share Sheet Inputs_ (**File URLs**, or **Text** if the Beurer app shares the export as text), keep **Always Run in App** off, and share again. Scriptable's documentation suggests running in the app for very large shared files; a Beurer export is only a few KB.
 
-Files with the same name in the save folder are replaced, and the message tells you when that happened. The Scriptable version produces the same FIT content as the Node.js version when both are given the same input and settings (only the file-creation time stored inside each FIT file differs).
+A file with the same name in the save folder is never replaced: `-2`, `-3`, ... is added to the new file's name instead (see [Convert](#2-convert)). The Scriptable version produces the same FIT content as the Node.js version when both are given the same input and settings (only the file-creation time stored inside each FIT file differs).
 
 ## Command line options (Node.js / Java)
 
@@ -261,13 +278,13 @@ An empty cell or `0` means "not measured" and the value is left out. Decimals ma
 
 Please open an issue and include **only** the header row(s) of the table plus **one data row with the values changed**. Do **not** attach your real export: it contains your name, date of birth and all your measurements.
 
-## Support of Other Beurer Devices
+## Support for other Beurer devices
 
 These tools were built and tested using:
 
-- **Beurer BF 720** Diagnostic bathroom scale
-- **Beurer BM 54** Upper arm blood pressure monitor
-- **Beurer HealthManager Pro** v1.22.1
+- **Beurer BF 720** diagnostic bathroom scale
+- **Beurer BM 54** upper-arm blood pressure monitor
+- **Beurer HealthManager Pro** v1.22.1 - 1.23.0
 
 They currently cover Beurer's weight/body-composition scales and blood pressure monitors, because those are the devices behind the export categories ("Weight" and "Blood pressure") that HealthManager Pro currently produces. Other Beurer devices could be supported in the future if needed, provided their values are supported by Garmin Connect. If you have a Beurer device you'd like to see added, please contact the author by [opening a GitHub issue](../../issues), supplying a HealthManager Pro export showing that device's category and the values it contains (with any personal details removed or replaced, as described above).
 
@@ -311,14 +328,14 @@ java Beurer-To-Fit.java examples/sample-export.csv
 
 | File                          | Purpose                                                                      |
 | ----------------------------- | ----------------------------------------------------------------------------- |
-| `Beurer-to-Garmin.js`         | Scriptable version for an Apple Shortcut: fully automatic, no popups          |
-| `beurer-to-fit.scriptable.js` | Scriptable (iOS / iPadOS) version: run by hand, or from the share sheet        |
-| `beurer-to-fit.js`            | Node.js version                                                                |
-| `Beurer-To-Fit.java`          | Java version (Java 8 or newer)                                                |
+| [`Beurer-to-Garmin.js`](https://github.com/jsiegenthaler/beurer-to-fit/blob/master/Beurer-to-Garmin.js)         | Scriptable version for an Apple Shortcut: fully automatic, no popups          |
+| [`beurer-to-fit.scriptable.js`](https://github.com/jsiegenthaler/beurer-to-fit/blob/master/beurer-to-fit.scriptable.js) | Scriptable (iOS / iPadOS) version: run by hand, or from the share sheet        |
+| [`beurer-to-fit.js`](https://github.com/jsiegenthaler/beurer-to-fit/blob/master/beurer-to-fit.js)            | Node.js version                                                                |
+| [`Beurer-To-Fit.java`](https://github.com/jsiegenthaler/beurer-to-fit/blob/master/Beurer-To-Fit.java)          | Java version (Java 8 or newer)                                                |
 | `examples/sample-export.csv`  | Invented sample export (fictional person) to try the tools                    |
 | `LICENSE`                     | MIT license                                                                    |
 
-The top of each source file documents the input format, the column mapping and all rules in detail. `Beurer-to-Garmin.js` reuses the same tested FIT-writing and CSV-parsing code as `beurer-to-fit.scriptable.js` (copied in, not shared at runtime), so a fix to that logic has to be applied in both files, as it does across all versions here.
+The top of `beurer-to-fit.scriptable.js`, `beurer-to-fit.js` and `Beurer-To-Fit.java` documents the input format, the column mapping and all rules in detail. `Beurer-to-Garmin.js` reuses the same tested FIT-writing and CSV-parsing code as `beurer-to-fit.scriptable.js` (copied in, not shared at runtime), so a fix to that logic has to be applied in both files, as it does across all versions here.
 
 ## License
 
