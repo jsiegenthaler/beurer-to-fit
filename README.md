@@ -112,7 +112,7 @@ This Shortcuts-based approach is needed because **a Scriptable script run direct
 Setup:
 
 1. Install the free [Scriptable](https://apps.apple.com/app/scriptable/id1405459188) app from the App Store.
-2. On your iPhone / iPad, open the plain-text script **[Beurer-to-Garmin.js](https://raw.githubusercontent.com/jsiegenthaler/beurer-to-fit/master/Beurer-to-Garmin.js)** in Safari. Touch and hold the text, tap **Select All**, then **Copy**. In Scriptable, tap **+** to create a new script, paste, and name the script **Beurer-to-Garmin** (tap the title at the top to rename it). Alternatively, save the file into the Scriptable folder in iCloud Drive with the Files app.
+2. On your iPhone / iPad, open the plain-text script **[Beurer-to-Garmin.js](https://raw.githubusercontent.com/jsiegenthaler/beurer-to-fit/master/Beurer-to-Garmin.js)** in Safari. This is the Shortcut version of the script; `beurer-to-fit.scriptable.js` is for the [Scriptable](#scriptable-iphone--ipad) version without a Shortcut. Touch and hold the text, tap **Select All**, then **Copy**. In Scriptable, tap **+** to create a new script, paste, and name the script **Beurer-to-Garmin** (tap the title at the top to rename it). Alternatively, save the file into the Scriptable folder in iCloud Drive with the Files app.
    Tip: a `.js` file is a plain text file. You can change the file extension to `.txt` and send it to your phone as an email attachment, then copy and paste its content into Scriptable. If you have an iPad linked to the same Apple account, setting up on the iPad is easier due to the larger screen size.
 3. In Scriptable's settings (gear icon) open _File Bookmarks_, add a bookmark named **Downloads** and choose your Downloads folder. A **file bookmark** is Scriptable's saved permission to read and write a folder, so scripts can save there without asking each time. This script requires it — unlike the other Scriptable version, it does not fall back to asking where to save.
 4. Make the Apple Shortcut, as described in [Make the Apple Shortcut](#make-the-apple-shortcut) below.
@@ -120,15 +120,15 @@ Setup:
 
 ### Make the Apple Shortcut
 
-The Shortcut has three actions: it receives the CSV from the share sheet, runs the Scriptable script on it, and opens Garmin Connect's _Import Data_ page. You build it once in Apple's **Shortcuts** app (preinstalled on iPhone / iPad; if you deleted it, get it again from the [App Store](https://apps.apple.com/app/shortcuts/id915249334)). Do steps 1 to 3 of the setup above first, so that Scriptable and the script already exist.
+The Shortcut has three actions: it receives the CSV from the share sheet, runs the Scriptable script on it, and opens Garmin Connect's _Import Data_ page. You build it once in Apple's **Shortcuts** app (steps written for iOS 27.3; preinstalled on iPhone / iPad; if you deleted it, get it again from the [App Store](https://apps.apple.com/app/shortcuts/id915249334)). Do steps 1 to 3 of the setup above first, so that Scriptable and the script already exist.
 
-1. Open **Shortcuts** and tap **+** (top right) to create a new shortcut.
+1. Open **Shortcuts** and tap **+** to create a new shortcut (bottom centre on an iPhone, top right on an iPad).
 2. Tap the name at the top (e.g. "New Shortcut"), choose **Rename** and call it **Garmin Importer**. This is the name you will pick in the share sheet.
-3. Make it appear in the share sheet: tap the **ⓘ** (details) button at the bottom, turn on **Show in Share Sheet**, then tap **Done**. A first action, _Receive **Images and 18 more** from **Share Sheet**_, appears at the top.
-4. Tap the blue **Images and 18 more**, tap **Clear**, select **Files** only, and close the list. If there's an option _If there's no input_, leave it at **Continue**: the script simply does nothing when there's no file.
-5. Add the conversion: tap **Search Actions** at the bottom, type **Run Script**, and choose **Run Script** from **Scriptable**. Tap **Script** and choose **Beurer-to-Garmin**. Tap the small arrow (**›**) in the action to show its options, tap **Parameter** and choose **Shortcut Input**. Leave **Run In App** off.
-6. Add the Garmin page: search for **Open URLs**, add it, tap **URL** and enter `https://connect.garmin.com/app/import-data`.
-7. Optional: to see a confirmation (e.g. `Saved: BeurerWeight.tcx`) or an error message, add **Show Result** between _Run Script_ and _Open URLs_ and set it to the **Script Result** of _Run Script_. This adds one popup, so the flow is no longer fully silent; a good choice while you test, and you can remove it later.
+3. Make it appear in the share sheet: tap the **ⓘ** (details) button at the bottom, turn on **Show in Share Sheet**, then tap **Done**. A first action, _Receive **Apps and 18 more** from **Share Sheet**_, appears at the top.
+4. Tap the blue **Apps and 18 more**, tap **Clear**, select **Files** only, and close the list. In the same action, leave _If there's no input_ at **Continue**: the script simply does nothing when there's no file.
+5. Add the conversion: tap **Search** at the bottom, type **Run Script**, and choose **Run Script** from **Scriptable**. Tap **Script** and choose **Beurer-to-Garmin**. The script receives the shared file as **Shortcut Input**, the output of the first action.
+6. Add the Garmin page: tap **Search**, type **Open URLs**, add it, tap **URL** and enter `https://connect.garmin.com/app/import-data`.
+7. Optional: to see a confirmation (e.g. `Saved: BeurerWeight.tcx`) or an error message, add **Quick Look** between _Run Script_ and _Open URLs_; it shows the result of _Run Script_. This adds one popup, so the flow is no longer fully silent; a good choice while you test, and you can remove it later.
 8. Tap **Done**.
 
 To use it, export the CSV in HealthManager Pro, tap **Share**, and choose **Garmin Importer** in the share sheet (scroll down the list of actions if you don't see it; you can add it to your favourites with _Edit Actions_).
