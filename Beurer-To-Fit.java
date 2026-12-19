@@ -2,7 +2,7 @@
  * Beurer-To-Fit.java
  *
  * Version:  1.0
- * Created:  2026-09-27
+ * Created:  2026-12-19
  *
  * Java port of beurer-to-fit.js. Converts a "beurer HealthManager Pro"
  * export (CSV) with measurements from Beurer devices (body composition
@@ -39,8 +39,9 @@
  *   jar cfe beurer-to-fit.jar BeurerToFit *.class
  *
  * How to export in the app:
- *   HealthManager Pro > Export > choose period > categories "Weight" and/or
- *   "Blood pressure" > CSV
+ *   HealthManager Pro > Menu (top left) > Export data (in the Services
+ *   section) > choose period > categories "Weight" and/or "Blood pressure" >
+ *   Format CSV > Share
  *
  * ---------------------------------------------------------------------------
  * Input: the Beurer export exactly as the app writes it (not edited), e.g.
@@ -653,8 +654,8 @@ final class BeurerToFit {
         "  java -jar beurer-to-fit.jar HealthManager_Pro_Export.csv",
         "  java -jar beurer-to-fit.jar HealthManager_Pro_Export.csv C:\\Temp\\fit",
         "",
-        "Export in the app: Export > choose period > categories \"Weight\" and/or",
-        "\"Blood pressure\" > CSV.",
+        "Export in the app: Menu > Export data > choose period > categories \"Weight\"",
+        "and/or \"Blood pressure\" > Format CSV > Share.",
         "Details: see the comment at the top of Beurer-To-Fit.java.");
 
     /** Thrown for user mistakes: printed as "Error: ..." without a stack trace. */
