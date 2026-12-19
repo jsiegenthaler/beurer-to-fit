@@ -149,6 +149,7 @@ An empty cell or `0` means "not measured" and the value is left out. Decimals ma
 `beurer-to-fit.scriptable.js` does the same conversion inside the free [Scriptable](https://scriptable.app) app, so you can go straight from the Beurer app on your phone to files you can import into Garmin Connect.
 
 1. Install Scriptable and tap **+**. Paste the contents of `beurer-to-fit.scriptable.js` and name the script.
+   Tip: a `.js` file is a plain text file. You can change the file extension to `.txt` and send it to your phone as an email attachment, then copy and paste its content into Scriptable. If you have an iPad linked to the same Apple account, setting up on the iPad is easier due to the larger screen size.
 2. To run it from the share sheet: in the script's settings turn on **File URLs** under _Share Sheet Inputs_. Leave **Always Run in App** **off**: in testing, with it on, sharing a file to the script showed nothing at all, while with it off the script ran normally.
 3. Optional: in Scriptable's settings open _File Bookmarks_, add a bookmark named **Downloads** and choose your Downloads folder. The script then saves the files there without asking, and when you start it by hand it lists the newest CSV files of that folder to choose from. A bookmark made in Scriptable's settings only works when the script runs inside the Scriptable app, so **from the share sheet the script asks where to save each file** (the Files picker usually opens where you saved last). This cannot currently be avoided: the Shortcuts app's _Create File Bookmark_ action only bookmarks a single file, not a folder (confirmed by testing), so it cannot stand in for a Downloads bookmark there.
 4. Export the CSV in HealthManager Pro and choose Scriptable in the share sheet. Or run the script in Scriptable: with the Downloads bookmark it lists the newest `HealthManager…csv` files, newest first and with all other files hidden; without it, the Files picker opens (only CSV files can be selected, other files are greyed out, which iOS does not let an app change).
@@ -203,6 +204,7 @@ This Shortcuts based approach is needed because **a Scriptable script run direct
 Setup:
 
 1. Install Scriptable. Copy the `Beurer-to-Garmin.js` file to your iOS device's Scriptable folder, or tap **+** to create a new script, paste the contents of `Beurer-to-Garmin.js` and name the script (e.g. "Beurer-to-Garmin").
+   Tip: a `.js` file is a plain text file. You can change the file extension to `.txt` and send it to your phone as an email attachment, then copy and paste its content into Scriptable. If you have an iPad linked to the same Apple account, setting up on the iPad is easier due to the larger screen size.
 2. In Scriptable's settings open _File Bookmarks_, add a bookmark named **Downloads** and choose your Downloads folder. This script requires it — unlike the other Scriptable version, it does not fall back to asking where to save.
 3. In the **Shortcuts** app, create a new shortcut, e.g. named "Garmin Importer":
    - **Receive** (Files, or "Any") **from Share Sheet**
