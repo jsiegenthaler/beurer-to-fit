@@ -47,14 +47,27 @@ const SAVE_FOLDER_BOOKMARK = 'Downloads';  // Scriptable file bookmark
 const OUTPUT_EXTENSION = 'tcx';
 const PROCESSED_CSV_SUFFIX = '.processed';
 
+// Setting: base name of the saved files, one per category, e.g. "BeurerWeight.tcx".
+// Short and fixed on purpose: the CSV's own name (a long HealthManager Pro
+// export name) made for an unreadable file name on a phone screen. If the
+// name is already taken in Downloads (a previous, not-yet-imported run),
+// "-2", "-3", ... is added, so a repeat run never silently overwrites a file
+// you haven't imported yet; see uniqueOutputName() below. Pairs well with
+// AUTODELETE above: once nothing "BeurerWeight.tcx" is left, naming starts
+// over from plain.
+const OUTPUT_NAME_WEIGHT = 'BeurerWeight';
+const OUTPUT_NAME_BLOOD_PRESSURE = 'BeurerBloodPressure';
+
 // Setting: only convert measurements newer than the last successful run, per
 // category (weight, blood pressure), instead of every measurement in the CSV
 // every time. Uses SAVE_FOLDER_BOOKMARK to remember where it left off (in
-// INCREMENTAL_STATE_FILE there). Off by default: a full run is simpler to
-// reason about, and this is most useful for someone importing on a recurring
-// schedule who wants to avoid re-importing the same readings (particularly
-// blood pressure, which Garmin Connect does not de-duplicate).
-const INCREMENTAL = false;
+// INCREMENTAL_STATE_FILE there). On by default, like in
+// beurer-to-fit.scriptable.js: it avoids re-importing the same readings,
+// which matters most for blood pressure (Garmin Connect does not de-duplicate
+// it). The first run has no state file yet, so it converts everything; later
+// runs only add what is new. To convert everything again, delete
+// INCREMENTAL_STATE_FILE from the bookmark folder.
+const INCREMENTAL = true;
 const INCREMENTAL_STATE_FILE = 'beurer-to-garmin-state.json';
 
 // Delete this script's own old output files (named "..._Weight.tcx" /
@@ -546,6 +559,20 @@ function saveFolder() {
   return fm.bookmarkedPath(SAVE_FOLDER_BOOKMARK);
 }
 
+/**
+ * "BeurerWeight.tcx", or "BeurerWeight-2.tcx", "-3", ... if that exact name
+ * is already taken in folder, so a repeat conversion never silently
+ * overwrites an earlier file you haven't imported yet.
+ */
+function uniqueOutputName(folder, baseName, extension) {
+  const fm = FileManager.local();
+  let name = `${baseName}.${extension}`;
+  for (let n = 2; fm.fileExists(fm.joinPath(folder, name)); n++) {
+    name = `${baseName}-${n}.${extension}`;
+  }
+  return name;
+}
+
 // ---------------------------------------------------------------------------
 // Incremental mode: remember the newest timestamp written per category, so a
 // later run can skip everything at or before it. Best-effort throughout: any
@@ -587,11 +614,13 @@ function updateIncrementalState(state, category, utcMs) {
   if (typeof state[category] !== 'number' || utcMs > state[category]) state[category] = utcMs;
 }
 
-// Matches only this script's own output, e.g. "Export_Weight.tcx" or
-// "Export_Blood_Pressure.tcx" - never the source CSV, its renamed copy, or
-// any unrelated file.
+// Matches only this script's own output, e.g. "BeurerWeight.tcx" or
+// "BeurerBloodPressure-2.tcx" (see uniqueOutputName) - never the source CSV,
+// its renamed copy, the incremental state file, or any unrelated file.
 function isOwnOutput(name) {
-  const re = new RegExp(`_(Weight|Blood_Pressure)\\.${OUTPUT_EXTENSION}$`, 'i');
+  const escapeRegExp = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const names = [OUTPUT_NAME_WEIGHT, OUTPUT_NAME_BLOOD_PRESSURE].map(escapeRegExp).join('|');
+  const re = new RegExp(`^(${names})(-\\d+)?\\.${OUTPUT_EXTENSION}$`, 'i');
   return re.test(name);
 }
 
@@ -640,17 +669,14 @@ async function run() {
   const input = args.shortcutParameter;
   if (isEmptyInput(input)) return null; // nothing to do; not an error
 
-  let baseName;
   let content;
   let csvPath = null;
 
   const text = typeof input === 'string' ? input : String(input);
   if (CSV_TEXT_RE.test(text)) {
-    baseName = 'HealthManager_Pro_Export';
     content = text;
   } else {
     csvPath = fileUrlToPath(text);
-    baseName = fileBaseName(csvPath);
     content = bytesToLatin1(Data.fromFile(csvPath).getBytes());
   }
 
@@ -672,7 +698,7 @@ async function run() {
     }
     if (rows.length > 0) {
       const bytes = buildFit(FILE_TYPE.WEIGHT, MESG.WEIGHT_SCALE, WEIGHT_SCALE_FIELDS, rows);
-      const name = `${baseName}_Weight.${OUTPUT_EXTENSION}`;
+      const name = uniqueOutputName(folder, OUTPUT_NAME_WEIGHT, OUTPUT_EXTENSION);
       fm.write(fm.joinPath(folder, name), Data.fromBytes(bytes));
       written.push(name);
       if (INCREMENTAL) updateIncrementalState(incrementalState, 'weight', rows[rows.length - 1].utcMs);
@@ -687,7 +713,7 @@ async function run() {
     }
     if (rows.length > 0) {
       const bytes = buildFit(FILE_TYPE.BLOOD_PRESSURE, MESG.BLOOD_PRESSURE, BLOOD_PRESSURE_FIELDS, rows);
-      const name = `${baseName}_Blood_Pressure.${OUTPUT_EXTENSION}`;
+      const name = uniqueOutputName(folder, OUTPUT_NAME_BLOOD_PRESSURE, OUTPUT_EXTENSION);
       fm.write(fm.joinPath(folder, name), Data.fromBytes(bytes));
       written.push(name);
       if (INCREMENTAL) updateIncrementalState(incrementalState, 'bloodPressure', rows[rows.length - 1].utcMs);
