@@ -16,3 +16,7 @@ Thumbs.db
 .idea/
 .vscode/
 *.swp
+
+# temp txt file to aid in copying to iPad/iPhone
+beurer-to-fit.scriptable.js.txt
+beurer-to-fit.scriptable.txt
