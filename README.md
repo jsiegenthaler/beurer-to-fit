@@ -21,7 +21,9 @@ Garmin Connect's built-in CSV import for weight has no time-of-day column, so ev
 
 ### 1. Export from the Beurer app
 
-In **HealthManager Pro**: Open any measurement category e.g. **Weight**, scroll down and select **Show all measurements** > **Menu** (top right) > **Export** → choose the period using **Start date** and **End date** → choose the categories **Blood pressure** and/or **Weight** → select the format **CSV** and tap **Share**. Use the file exactly as the app writes it; do not edit it. Save the file, or open it using a suitable app in the Apple Share sheet (see below).
+In **HealthManager Pro**: **Menu** (top left) > **Export data**. Alternatively, open any measurement category e.g. **Weight**, scroll down and select **Show all measurements** > **Menu** (top right) > **Export**; both open the same Export screen.
+
+On the Export screen, choose the period using **Start date** and **End date** → choose the categories **Blood pressure** and/or **Weight** → select the format **CSV** and tap **Share**. Use the file exactly as the app writes it; do not edit it. Save the file, or open it using a suitable app in the Apple Share sheet (see below).
 
 ### 2. Convert
 
