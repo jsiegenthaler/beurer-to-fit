@@ -333,6 +333,7 @@ java Beurer-To-Fit.java examples/sample-export.csv
 | [`beurer-to-fit.js`](https://github.com/jsiegenthaler/beurer-to-fit/blob/master/beurer-to-fit.js)            | Node.js version                                                                |
 | [`Beurer-To-Fit.java`](https://github.com/jsiegenthaler/beurer-to-fit/blob/master/Beurer-To-Fit.java)          | Java version (Java 8 or newer)                                                |
 | `examples/sample-export.csv`  | Invented sample export (fictional person) to try the tools                    |
+| `CHANGELOG.md`                | Version history                                                                |
 | `LICENSE`                     | MIT license                                                                    |
 
 The top of `beurer-to-fit.scriptable.js`, `beurer-to-fit.js` and `Beurer-To-Fit.java` documents the input format, the column mapping and all rules in detail. `Beurer-to-Garmin.js` reuses the same tested FIT-writing and CSV-parsing code as `beurer-to-fit.scriptable.js` (copied in, not shared at runtime), so a fix to that logic has to be applied in both files, as it does across all versions here.
