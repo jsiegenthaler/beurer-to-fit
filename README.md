@@ -317,7 +317,7 @@ The tools read your CSV and write FIT files locally. They make no network connec
 
 ## Building the jar
 
-The jar is not committed; attach it to a GitHub Release instead. To build it you need a JDK (8 or newer):
+The jar is not committed. A GitHub Actions workflow (`.github/workflows/release-jar.yml`) builds it and attaches it to every published release, so the [Releases](../../releases) page always has a ready-made jar. To build it yourself you need a JDK (8 or newer):
 
 ```
 javac -source 8 -target 8 Beurer-To-Fit.java

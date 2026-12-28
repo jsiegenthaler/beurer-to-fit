@@ -11,6 +11,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - README: new "Known unsupported Beurer devices" section, listing the Beurer FT 95 digital infrared clinical thermometer. Its Temperature readings appear in the HealthManager Pro export but are skipped, because Garmin Connect has no use for them.
 - `examples/sample-export.csv` now includes a Temperature table, showing that an unsupported category is skipped without error.
+- GitHub Actions workflow that builds `beurer-to-fit.jar` and attaches it to each published release (and can be run by hand for an existing release).
 
 ### Changed
 
