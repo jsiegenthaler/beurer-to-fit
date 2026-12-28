@@ -20,7 +20,9 @@
  *
  * The export may contain either category or both. Only the individual
  * measurements are converted; Beurer's summary tables (Whole day, Morning,
- * Evening, ...) are ignored.
+ * Evening, ...) are ignored. Other categories in the export, such as
+ * Temperature (e.g. from a Beurer FT 95 thermometer), are skipped too:
+ * Garmin Connect has no use for them.
  *
  * Import: Garmin Connect web > Import Data accepts both files. Tested
  * successfully for weight and blood pressure (2026-09-27); readings appear

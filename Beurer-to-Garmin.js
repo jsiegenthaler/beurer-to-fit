@@ -10,6 +10,10 @@
 // works around that by using an extension the picker accepts. The content is
 // still a real FIT file; Garmin identifies it by content, not by name.
 //
+// Only the Weight and Blood pressure tables are converted. Other categories
+// in the export, such as Temperature (e.g. from a Beurer FT 95 thermometer),
+// are skipped: Garmin Connect has no use for them.
+//
 // This runs standalone inside Scriptable, but it is meant to be called from
 // an Apple Shortcut, because a Scriptable script run directly from the share
 // sheet cannot reliably open another app (Safari, here) itself, while an

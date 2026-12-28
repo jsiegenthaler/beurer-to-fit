@@ -3,6 +3,13 @@
 All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- README: new "Known unsupported Beurer devices" section, listing the Beurer FT 95 digital infrared clinical thermometer. Its Temperature readings appear in the HealthManager Pro export but are skipped, because Garmin Connect has no use for them.
+- `examples/sample-export.csv` now includes a Temperature table, showing that an unsupported category is skipped without error.
+
 ## [1.0] - 2026-12-19
 
 Initial release.
@@ -20,4 +27,5 @@ Initial release.
 - Incremental mode in both Scriptable versions, on by default, so repeated exports don't create duplicate entries in Garmin Connect.
 - `.tcx` file names for the Scriptable versions, so iOS lets you select the files on Garmin Connect's Import Data page.
 
+[Unreleased]: https://github.com/jsiegenthaler/beurer-to-fit/compare/v1.0...HEAD
 [1.0]: https://github.com/jsiegenthaler/beurer-to-fit/releases/tag/v1.0
