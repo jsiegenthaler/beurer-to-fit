@@ -5,10 +5,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-28
+
 ### Added
 
 - README: new "Known unsupported Beurer devices" section, listing the Beurer FT 95 digital infrared clinical thermometer. Its Temperature readings appear in the HealthManager Pro export but are skipped, because Garmin Connect has no use for them.
 - `examples/sample-export.csv` now includes a Temperature table, showing that an unsupported category is skipped without error.
+- GitHub Actions workflow that builds `beurer-to-fit.jar` and attaches it to each published release (and can be run by hand for an existing release).
+
+### Changed
+
+- README: `CHANGELOG.md` added to the Repository contents table.
+- `Beurer-to-Garmin.js`: comments now say "Quick Look", the current name of the Shortcuts action, instead of "Show Result".
+- Version set to 1.0.1 in all four scripts (shown by `--version` and in the Scriptable popups).
 
 ## [1.0] - 2026-12-19
 
@@ -27,5 +36,6 @@ Initial release.
 - Incremental mode in both Scriptable versions, on by default, so repeated exports don't create duplicate entries in Garmin Connect.
 - `.tcx` file names for the Scriptable versions, so iOS lets you select the files on Garmin Connect's Import Data page.
 
-[Unreleased]: https://github.com/jsiegenthaler/beurer-to-fit/compare/v1.0...HEAD
+[Unreleased]: https://github.com/jsiegenthaler/beurer-to-fit/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/jsiegenthaler/beurer-to-fit/compare/v1.0...v1.0.1
 [1.0]: https://github.com/jsiegenthaler/beurer-to-fit/releases/tag/v1.0

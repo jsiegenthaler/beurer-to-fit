@@ -1,0 +1,56 @@
+# Builds beurer-to-fit.jar from Beurer-To-Fit.java and attaches it to a
+# GitHub release.
+#
+# - Runs by itself whenever a release is published, for that release's tag.
+# - Can also be started by hand (Actions > Attach jar to release > Run
+#   workflow) for an existing release, e.g. to add the jar to an older
+#   release or to replace it.
+name: Attach jar to release
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag of an existing release, e.g. v1.0
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  jar:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      - name: Check out the release tag
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Build the jar (runs on Java 8 and newer)
+        run: |
+          mkdir build
+          javac -source 8 -target 8 -d build Beurer-To-Fit.java
+          jar cfe beurer-to-fit.jar BeurerToFit -C build .
+          java -jar beurer-to-fit.jar --version
+
+      - name: Check that the jar converts the sample export
+        run: |
+          mkdir out
+          java -jar beurer-to-fit.jar examples/sample-export.csv out
+          test -s out/sample-export_Weight.fit
+          test -s out/sample-export_Blood_Pressure.fit
+
+      - name: Attach the jar to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$TAG" beurer-to-fit.jar --clobber --repo "$GITHUB_REPOSITORY"

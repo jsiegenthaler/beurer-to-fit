@@ -3,7 +3,7 @@
 /**
  * beurer-to-fit.scriptable.js
  *
- * Version:  1.0
+ * Version:  1.0.1
  * Created:  2026-12-19
  *
  * Scriptable (iPhone / iPad) version of beurer-to-fit.js. Converts a "beurer
@@ -184,7 +184,7 @@
  * No dependencies: only Scriptable's own APIs and standard JavaScript.
  */
 
-const VERSION = '1.0';
+const VERSION = '1.0.1';
 
 // Setting: time zone of the measurement times, as an IANA name such as
 // 'Europe/London' or 'America/Chicago'. null = this device's time zone.
