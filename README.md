@@ -237,7 +237,7 @@ Use `--tz` if the measurements were taken in a different zone than the one your 
 
 ## What is converted
 
-The tool reads the two **individual measurement tables** of the export ("Weight" and "Blood pressure"). Beurer's summary tables (_Whole day_, _Morning_, _Evening_) are ignored. Columns are found by their header name, so their order does not matter.
+The tool reads the two **individual measurement tables** of the export ("Weight" and "Blood pressure"). Beurer's summary tables (_Whole day_, _Morning_, _Evening_) are ignored, and so are other categories such as **Temperature** (see [Known unsupported Beurer devices](#known-unsupported-beurer-devices)). Columns are found by their header name, so their order does not matter.
 
 ### Weight
 
@@ -269,7 +269,7 @@ An empty cell or `0` means "not measured" and the value is left out. Decimals ma
 ## Limitations
 
 - **Only the export layout seen so far is supported**: English app language, `;` as separator, dates as `dd.mm.yyyy`, 24-hour times, kilograms and centimetres, English column names. Beurer does not document the CSV layout. Exports made with other app languages or in other regions (for example the USA, which might use `mm/dd/yyyy` dates, 12-hour times or pounds) have not been seen. Such a file is **not silently misread**: the tool stops with an error that names the line, or reports that no table was found. If that happens, please open an issue (see below).
-- Only weight and blood pressure are converted. Other categories in the export (activity, sleep, temperature, ...) are ignored.
+- Only weight and blood pressure are converted. Other categories in the export (temperature, and possibly others such as activity or sleep) are ignored; an export that contains only such categories stops with the error _No weight or blood pressure table found in the export_.
 - Muscle is converted from a percentage to kilograms. Beurer's "muscle" may not be measured the same way as the muscle mass of a Garmin scale, so trends are more meaningful than comparing the number to another device.
 - Notes and medication cannot be transferred: the FIT format has no field for them.
 - Garmin can change what its import accepts at any time. The FIT files use `manufacturer = 255` ("development"), the value intended for self-made files.
@@ -286,9 +286,17 @@ These tools were built and tested using:
 - **Beurer BM 54** upper-arm blood pressure monitor
 - **Beurer HealthManager Pro** v1.22.1 - 1.23.0
 
-They currently cover Beurer's weight/body-composition scales and blood pressure monitors, because those are the devices behind the export categories ("Weight" and "Blood pressure") that HealthManager Pro currently produces. Other Beurer devices could be supported in the future if needed, provided their values are supported by Garmin Connect. If you have a Beurer device you'd like to see added, please contact the author by [opening a GitHub issue](../../issues), supplying a HealthManager Pro export showing that device's category and the values it contains (with any personal details removed or replaced, as described above).
+They currently cover Beurer's weight/body-composition scales and blood pressure monitors, because those are the devices behind the export categories ("Weight" and "Blood pressure") whose values Garmin Connect can import. Other Beurer devices could be supported in the future if needed, provided their values are supported by Garmin Connect. If you have a Beurer device you'd like to see added, please contact the author by [opening a GitHub issue](../../issues), supplying a HealthManager Pro export showing that device's category and the values it contains (with any personal details removed or replaced, as described above).
 
 If a device other than the ones listed above produces unwanted or unexpected results with these scripts, please [open a GitHub issue](../../issues).
+
+### Known unsupported Beurer devices
+
+These devices work with HealthManager Pro and their readings appear in its CSV export, but this tool ignores them because Garmin Connect has no use for their data. They are listed here as confirmation that an export containing them still converts its weight and blood pressure readings normally, with no error.
+
+| Device                                                   | Export category | Observed                                                                                                          |
+| -------------------------------------------------------- | --------------- | ----------------------------------------------------------------------------------------------------------------- |
+| **Beurer FT 95** digital infrared clinical thermometer    | Temperature     | Connects to HealthManager Pro over Bluetooth; exported as a _Temperature_ table (date, time, °C); skipped by all four versions |
 
 ## Other apps that can use FIT files
 
