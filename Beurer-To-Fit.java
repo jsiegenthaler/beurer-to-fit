@@ -1,7 +1,7 @@
 /*
  * Beurer-To-Fit.java
  *
- * Version:  1.0
+ * Version:  1.0.1
  * Created:  2026-12-19
  *
  * Java port of beurer-to-fit.js. Converts a "beurer HealthManager Pro"
@@ -146,7 +146,7 @@ import java.util.regex.Pattern;
 
 final class BeurerToFit {
 
-    static final String VERSION = "1.0";
+    static final String VERSION = "1.0.1";
 
     // -----------------------------------------------------------------------
     // FIT constants (from the Garmin FIT SDK profile)

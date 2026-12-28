@@ -4,7 +4,7 @@
 /**
  * beurer-to-fit.js
  *
- * Version:  1.0
+ * Version:  1.0.1
  * Created:  2026-12-19
  *
  * Converts a "beurer HealthManager Pro" export (CSV) with measurements from
@@ -120,7 +120,7 @@
  * No dependencies: only Node.js built-ins.
  */
 
-const VERSION = '1.0';
+const VERSION = '1.0.1';
 
 const fs = require('node:fs');
 const path = require('node:path');

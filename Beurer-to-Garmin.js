@@ -1,6 +1,6 @@
 // Beurer-to-Garmin.js
 //
-// Version:  1.0
+// Version:  1.0.1
 // Created:  2026-12-19
 //
 // For the iOS/iPadOS Scriptable app ONLY (not Node.js, not a browser). Reads
