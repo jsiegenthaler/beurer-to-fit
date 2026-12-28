@@ -17,7 +17,7 @@
 //   Receive files (from Beurer's share sheet)
 //   -> Run Script "Beurer-to-Garmin" with Shortcut Input (the file)
 //   -> Open URLs (https://connect.garmin.com/app/import-data)
-//   -> optionally: show the result text
+//   -> optionally: Quick Look, to show the result text
 // Garmin Connect may occasionally ask for an SSO login in Safari; that is
 // normal and not something this script or Shortcut can skip.
 //
@@ -768,7 +768,7 @@ async function run() {
   return `Saved: ${written.join(', ')}`;
 }
 
-// null (no input) -> no output at all, so a "Show Result" step downstream has
+// null (no input) -> no output at all, so a "Quick Look" step downstream has
 // nothing to show and the run stays silent. Any other failure still sets a
 // visible "Error: ..." result, so a genuine problem is never hidden.
 run()
